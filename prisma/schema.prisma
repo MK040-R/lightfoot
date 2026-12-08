@@ -21,6 +21,8 @@ model Gym {
   name           String
   slug           String   @unique
   address        String?
+  phone          String? // contact number shown on member reports
+  hours          Json     @default("{}") // opening hours by weekday, see src/lib/gym-setup/hours.ts
   latitude       Float?
   longitude      Float?
   timezone       String   @default("Asia/Kolkata")
