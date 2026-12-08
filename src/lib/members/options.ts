@@ -1,0 +1,67 @@
+import { dateOnly, isDay, showDate } from "./dates";
+
+/** Fixed choices for leads. Stored as the label text, so old rows stay readable if a choice is renamed. */
+export const LEAD_SOURCES = ["Walk-in", "Phone call", "Instagram", "WhatsApp", "Referral", "Google", "Other"] as const;
+
+export const CLOSE_REASONS = ["Not interested", "Too expensive", "Joined another gym", "No reply", "Too far", "Other"] as const;
+
+/** Lead statuses live on the Leads screen; everything else on Members. */
+export const LEAD_STATUSES = ["enquiry", "trial", "closed"] as const;
+
+export const STATUS_LABEL: Record<string, string> = {
+  enquiry: "Enquiry",
+  trial: "Trial",
+  active: "Member",
+  at_risk: "At risk",
+  lapsed: "Lapsed",
+  gone: "Gone",
+  paused: "Paused",
+  closed: "Closed",
+};
+
+export const STATUS_VARIANT: Record<string, "default" | "good" | "warn" | "bad" | "outline"> = {
+  enquiry: "outline",
+  trial: "default",
+  active: "good",
+  at_risk: "warn",
+  lapsed: "bad",
+  gone: "outline",
+  paused: "outline",
+  closed: "outline",
+};
+
+export const FOLLOW_UP_LABEL: Record<string, string> = {
+  lead_day_1: "Day 1 follow-up",
+  lead_day_3: "Day 3 follow-up",
+  lead_day_7: "Day 7 follow-up",
+  trial_day: "Trial day",
+  trial_end: "Trial ends: ask to join",
+  custom: "Follow-up",
+};
+
+export function followUpLabel(kind: string): string {
+  return FOLLOW_UP_LABEL[kind] ?? "Follow-up";
+}
+
+type EventData = Record<string, unknown> | null;
+
+/** One line of member activity for an event, or null to hide it. */
+export function eventText(type: string, data: EventData): string | null {
+  const d = (data ?? {}) as Record<string, string | null | undefined>;
+  const day = (k: string) => (d[k] && isDay(d[k]!) ? showDate(dateOnly(d[k]!)) : d[k]);
+  switch (type) {
+    case "member.lead_created": return `Added as a lead${d.source ? ` (${d.source})` : ""}`;
+    case "member.trial_booked": return `Trial booked, ${day("from")} to ${day("to")}`;
+    case "member.trial_moved": return `Trial moved to ${day("from")} to ${day("to")}`;
+    case "member.lead_closed": return `Lead closed: ${d.reason}`;
+    case "member.lead_reopened": return "Lead reopened";
+    case "member.joined": return "Marked as a member";
+    case "member.trainer_changed": return d.toName ? `Assigned to ${d.toName}` : "Trainer removed";
+    case "member.details_changed": return `Details changed (${String(d.fields ?? "").replace(/,/g, ", ")})`;
+    case "member.login_created": return "Login created";
+    case "member.password_reset": return "Password reset";
+    case "followup.added": return `Follow-up added for ${day("day")}`;
+    case "followup.done": return `${followUpLabel(String(d.kind ?? ""))} done`;
+    default: return null;
+  }
+}

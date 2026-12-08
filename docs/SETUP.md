@@ -75,6 +75,21 @@ phone maps to a fixed address on `MEMBER_LOGIN_DOMAIN` and uses Supabase's email
 because Supabase's phone sign-in needs an SMS provider. When WhatsApp or SMS codes are added, the
 same auth user gets a phone and signs in with a code; member rows don't change.
 
+## Trainer logins (owner, Trainers screen)
+
+The owner adds a trainer with name, email and a starting password; the server creates the Supabase
+login already confirmed (public sign-up stays off) and nothing is emailed. The owner copies the
+login details and sends them to the trainer. If that email already has a Lightfoot login (the person
+works at another gym too), it is linked as is and its password is not changed. Turning a trainer off
+stops them signing in to that gym; their members stay assigned until moved.
+
+## Member import (owner, Settings → Import members)
+
+Excel (.xlsx) or CSV is read in the browser (`read-excel-file`, no upload); only the matched columns
+go to the server, which checks every row before anything is written. Members whose phone number is
+already in the gym are skipped, so re-running a file is safe. Dates are read day first (05/01/2026 =
+5 January). A "Membership ends" column creates a subscription with no plan, for renewal reminders.
+
 ## Member door (QR sign-up, intake, installable app)
 
 - **The gym's link** is `https://<domain>/join/<gym-slug>`; print it as a QR code at the front desk.
