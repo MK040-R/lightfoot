@@ -60,7 +60,7 @@ The same stack as the engine, with the additions a gym product needs.
 | Hosting and API | Vercel, with functions pinned to **Mumbai (`bom1`)** | Vercel functions default to Washington D.C., so the region must be set, next to the database |
 | Database, auth, storage | Supabase project **Lightfoot India** (`fcnaleraxyczetzxpcgy`, `ap-south-1` Mumbai) | Postgres, Supabase Auth, private storage buckets, signed URLs |
 | ORM | Prisma 7 with `@prisma/adapter-pg` | All database reads and writes, from server code only. **Prisma Migrate owns the schema.** |
-| Sign-in | Supabase Auth. Members: phone number and a one-time code. Staff: email and password, as in the engine, or phone code. | Supabase sends WhatsApp codes only through Twilio or Twilio Verify. Plain SMS in India needs DLT registration of the sender and templates. Decided in wave 0 (section 10). |
+| Sign-in | Supabase Auth. Staff: email and password. Members: phone number and a password set at sign-up; trainer resets a forgotten one (decided 8 Dec 2026). One-time codes come later. | Supabase sends WhatsApp codes only through Twilio or Twilio Verify. Plain SMS in India needs DLT registration of the sender and templates. |
 | Scheduled jobs | Vercel Cron calling protected route handlers | Nightly rules at 02:00 India time; digests weekly and monthly |
 | Messaging | WhatsApp Business Platform, one number per gym, through Meta directly or a partner (to choose) | Until a gym's number is live, messages become one-tap links that open WhatsApp on the trainer's own phone |
 | Payments | Wave 2: recorded by the owner. Wave 4: payment links on WhatsApp (provider to choose) | Amounts stored in paise as whole numbers |
