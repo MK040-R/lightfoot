@@ -61,6 +61,8 @@ async function findOrCreateMember(db: GymDb, gymId: string, phone: string, name:
   }
   const member = await db.member.create({ data: { gymId, name, phone, status: "enquiry", source: "qr", userId } });
   await recordEvent(db, gymId, { type: "member.self_signup", subjectType: "member", subjectId: member.id, actorId: userId, data: { source: "qr" } });
+  // The owner's "Where leads come from" funnel counts this event (leads stream, PR #4).
+  await recordEvent(db, gymId, { type: "member.lead_created", subjectType: "member", subjectId: member.id, actorId: userId, data: { source: "QR / link" } });
   return { member, created: true, linked: false };
 }
 

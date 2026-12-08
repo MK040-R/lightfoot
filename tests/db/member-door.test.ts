@@ -34,6 +34,8 @@ describe.skipIf(!hasDb)("member door: QR sign-up", () => {
     expect(m.userId).toBeTruthy();
     expect(admin.createUser).toHaveBeenCalledOnce();
     expect(await prisma.event.count({ where: { subjectId: m.id, type: "member.self_signup" } })).toBe(1);
+    const lead = await prisma.event.findFirstOrThrow({ where: { subjectId: m.id, type: "member.lead_created" } });
+    expect(lead.data).toEqual({ source: "QR / link" });
   });
 
   it("claims a lead the trainer added (no health data yet) instead of making a second record", async () => {
