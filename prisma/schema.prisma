@@ -214,7 +214,10 @@ model Intake {
   weightKg         Decimal     @map("weight_kg") @db.Decimal(5, 1)
   goal             Goal
   conditions       Json        @default("[]")
+  goalNote         String?     @map("goal_note") // e.g. "Half marathon, March"
   screen           ScreenLevel
+  rulesVersion     String?     @map("rules_version") // RULES_VERSION the screen was worked out with
+  givenVia         String      @default("self") @map("given_via") // self, trainer
   clearanceNotedAt DateTime?   @map("clearance_noted_at") @db.Timestamptz
   createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
 

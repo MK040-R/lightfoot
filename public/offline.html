@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c3f">
+<title>Offline · Lightfoot</title>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #f3f6f8; color: #13232b;
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px; box-sizing: border-box; }
+  .card { max-width: 340px; background: #fff; border: 1px solid #dde5e9; border-radius: 16px; padding: 24px; text-align: center; }
+  img { width: 56px; height: 56px; }
+  h1 { font-size: 20px; margin: 12px 0 6px; }
+  p { color: #5b6b73; font-size: 15px; line-height: 1.45; margin: 0 0 16px; }
+  button { background: #0f4c3f; color: #fff; border: 0; border-radius: 10px; height: 40px; padding: 0 20px; font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="/icons/icon-192.png" alt="">
+    <h1>You're offline</h1>
+    <p>Lightfoot needs a connection. Check your internet and try again.</p>
+    <button onclick="location.reload()">Try again</button>
+  </div>
+</body>
+</html>

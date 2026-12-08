@@ -89,3 +89,24 @@ Excel (.xlsx) or CSV is read in the browser (`read-excel-file`, no upload); only
 go to the server, which checks every row before anything is written. Members whose phone number is
 already in the gym are skipped, so re-running a file is safe. Dates are read day first (05/01/2026 =
 5 January). A "Membership ends" column creates a subscription with no plan, for renewal reminders.
+
+## Member door (QR sign-up, intake, installable app)
+
+- **The gym's link** is `https://<domain>/join/<gym-slug>`; print it as a QR code at the front desk.
+  The page creates an enquiry (`source = "QR / link"`) and the login on the server, signs the person in and
+  sends them to `/welcome` for intake. A lead the trainer already added is claimed instead of
+  duplicated, but a record that already holds an intake or a test can't be claimed by phone number
+  alone (no codes yet): the trainer sets that member's password.
+- **Already signed in at another gym?** The same link shows "Join <gym>" and adds a member record to
+  the same login. A number that already has a login is sent to sign in, never re-passworded.
+- **Intake** (`src/lib/intake`, form in `src/components/intake/intake-form.tsx`) is shared with the
+  trainer side: call `saveIntake(ctx, memberId, input)`; `memberScope` decides who may write.
+  Condition keys match the exercise library's contraindication tags where one exists.
+- **Health screen** (`src/lib/intake/screen.ts`) is a PLACEHOLDER until the biomechanist signs it:
+  chest pain, fainting or dizziness, "exercise only under supervision", uncontrolled blood pressure
+  and surgery in the last 3 months make it red; any other answer makes it amber.
+- **Consent wording** lives in `src/lib/consent/wording.ts` with a version per text. The movement
+  test line has no tick (decided 8 Dec 2026) and is stored as a `test_recording` consent row with
+  its wording version. A unit test fails if any copy claims the video isn't kept.
+- **Installable:** `src/app/manifest.ts`, `public/sw.js` (offline page only; pages are never served
+  from cache), icons in `public/icons` (stand-in footprint icon until there's a logo).

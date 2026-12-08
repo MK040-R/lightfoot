@@ -56,7 +56,7 @@ export async function setMemberPassword(
     type: member.userId ? "member.password_reset" : "member.login_created",
     subjectType: "member",
     subjectId: member.id,
-    actorId: ctx.actor.userId,
+    actorId: ctx.actor.userId || null, // empty during self sign-up: the login doesn't exist yet
   });
   return { userId };
 }
