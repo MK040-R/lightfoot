@@ -52,3 +52,56 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Deploys through the Vercel CLI, because Vercel's Git integration is tied to a different
+  # GitHub account than the one that owns this repository. Set up: docs/SETUP.md → Vercel.
+  # Skipped when the Vercel secrets aren't set (e.g. on forks).
+  deploy:
+    needs: check
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-${{ github.event_name == 'push' && 'production' || github.ref }}
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    steps:
+      - name: Check Vercel secrets
+        id: secrets
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Vercel secrets not set; skipping deploy." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci && npm i -g vercel@latest
+      - name: Pull Vercel settings and env vars
+        if: steps.secrets.outputs.ok == 'true'
+        run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+      - name: Apply database migrations (production only)
+        if: steps.secrets.outputs.ok == 'true' && env.TARGET == 'production'
+        run: |
+          set -a; . ".vercel/.env.production.local"; set +a
+          npx prisma migrate deploy
+      - name: Build
+        if: steps.secrets.outputs.ok == 'true'
+        run: vercel build $([ "$TARGET" = production ] && echo --prod) --token="$VERCEL_TOKEN"
+      - name: Deploy
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          url=$(vercel deploy --prebuilt $([ "$TARGET" = production ] && echo --prod) --token="$VERCEL_TOKEN")
+          echo "Deployed ($TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
