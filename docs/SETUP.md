@@ -78,7 +78,7 @@ same auth user gets a phone and signs in with a code; member rows don't change.
 ## Member door (QR sign-up, intake, installable app)
 
 - **The gym's link** is `https://<domain>/join/<gym-slug>`; print it as a QR code at the front desk.
-  The page creates an enquiry (`source = qr`) and the login on the server, signs the person in and
+  The page creates an enquiry (`source = "QR / link"`) and the login on the server, signs the person in and
   sends them to `/welcome` for intake. A lead the trainer already added is claimed instead of
   duplicated, but a record that already holds an intake or a test can't be claimed by phone number
   alone (no codes yet): the trainer sets that member's password.

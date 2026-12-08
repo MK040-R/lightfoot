@@ -30,7 +30,7 @@ describe.skipIf(!hasDb)("member door: QR sign-up", () => {
     const out = await selfSignUp(prisma, G.gym, { name: "Asha Rao", phone: p, password: "secret12" }, admin as never);
     expect(out).toMatchObject({ ok: true, created: true, phone: "+91" + p });
     const m = await prisma.member.findFirstOrThrow({ where: { gymId: G.gym.id, phone: "+91" + p } });
-    expect(m).toMatchObject({ status: "enquiry", source: "qr", name: "Asha Rao" });
+    expect(m).toMatchObject({ status: "enquiry", source: "QR / link", name: "Asha Rao" });
     expect(m.userId).toBeTruthy();
     expect(admin.createUser).toHaveBeenCalledOnce();
     expect(await prisma.event.count({ where: { subjectId: m.id, type: "member.self_signup" } })).toBe(1);
