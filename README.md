@@ -91,4 +91,4 @@ The same stack as the movement engine, so code and people move between the two:
 - WhatsApp for alerts and payments, with one number per gym
 - Vitest and Playwright for tests
 
-Details and the reasons are in the [implementation plan](docs/IMPLEMENTATION_PLAN.md). Setup instructions will appear here once the first code lands.
+Details and the reasons are in the [implementation plan](docs/IMPLEMENTATION_PLAN.md). How to run it, and the rules every feature follows, are in [docs/SETUP.md](docs/SETUP.md).

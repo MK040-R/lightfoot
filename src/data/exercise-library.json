@@ -1,0 +1,1740 @@
+{
+  "libraryVersion": "lib-v0-2026-12-01",
+  "note": "Starter library v0. Tags are coach-consensus guesses pending specialist/physio review. Main-role items are dosed by the goal table, not defaultDose.",
+  "exercises": [
+    {
+      "id": "half_kneeling_ankle_rock",
+      "name": "Half-kneeling ankle rock (knee to wall)",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [
+        "wall"
+      ],
+      "addresses": {
+        "ankle_df_restricted": 1,
+        "heel_lift": 1
+      },
+      "contraindications": {
+        "ankle_sprain_6m": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "ankle"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [
+        "Heel stays down",
+        "Knee tracks over 2nd toe"
+      ],
+      "progressesTo": [
+        "banded_ankle_distraction"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "banded_ankle_distraction",
+      "name": "Banded ankle distraction",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 2,
+      "equipment": [
+        "band",
+        "rack"
+      ],
+      "addresses": {
+        "ankle_df_restricted": 1,
+        "heel_lift": 0.5
+      },
+      "contraindications": {
+        "ankle_sprain_6m": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "ankle"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "calf_stretch_wall",
+      "name": "Wall calf stretch (straight and bent knee)",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [
+        "wall"
+      ],
+      "addresses": {
+        "heel_lift": 1,
+        "ankle_df_restricted": 0.5
+      },
+      "contraindications": {},
+      "avoidWhen": [],
+      "loadsRegions": [
+        "ankle"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "seconds": 40,
+        "perSide": true
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "calf_foam_roll",
+      "name": "Calf and soleus foam roll",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [
+        "foam_roller"
+      ],
+      "addresses": {
+        "ankle_df_restricted": 0.5,
+        "heel_lift": 0.5
+      },
+      "contraindications": {},
+      "avoidWhen": [],
+      "loadsRegions": [],
+      "defaultDose": {
+        "sets": 1,
+        "seconds": 60,
+        "perSide": true
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "supported_deep_squat_hold",
+      "name": "Supported deep squat hold",
+      "pattern": "squat",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [
+        "rack_or_trx"
+      ],
+      "addresses": {
+        "squat_depth_limited": 1,
+        "hip_flexion_limited": 0.5,
+        "ankle_df_restricted": 0.5
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "exclude",
+        "knee_surgery_12m": "caution",
+        "knee_pain": "caution",
+        "patellofemoral_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "seconds": 30,
+        "perSide": false
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "quadruped_rockback",
+      "name": "Quadruped rock-back",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "hip_flexion_limited": 1,
+        "squat_depth_limited": 0.5
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "exclude",
+        "wrist_pain": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip",
+        "wrist"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "hip_90_90_switch",
+      "name": "90/90 hip switch",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "hip_flexion_limited": 0.5,
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "exclude",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "adductor_rockback",
+      "name": "Adductor rock-back",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "hip_flexion_limited": 0.5,
+        "knee_valgus": 0.5,
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "wrist_pain": "caution",
+        "hip_replacement_posterior": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "half_kneeling_hip_flexor_stretch",
+      "name": "Half-kneeling hip flexor stretch",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "excessive_forward_lean": 0.5,
+        "arm_drift_forward": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "lumbar_extension_intolerant": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "seconds": 40,
+        "perSide": true
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [
+        "Squeeze glute, ribs down; no low-back arch"
+      ],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "thoracic_extension_roller",
+      "name": "Thoracic extension on foam roller",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [
+        "foam_roller"
+      ],
+      "addresses": {
+        "arm_drift_forward": 1,
+        "excessive_forward_lean": 0.5
+      },
+      "contraindications": {
+        "osteoporosis": "caution",
+        "neck_pain": "caution",
+        "pregnancy_20wk_plus": "exclude"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "neck"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "perSide": false
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "open_book",
+      "name": "Side-lying open book",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "arm_drift_forward": 0.5,
+        "asymmetric_overhead_reach": 0.5,
+        "excessive_forward_lean": 0.5
+      },
+      "contraindications": {
+        "osteoporosis": "caution",
+        "shoulder_instability": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "bench_lat_stretch",
+      "name": "Kneeling bench lat stretch",
+      "pattern": "mobility",
+      "role": "mobility",
+      "level": 1,
+      "equipment": [
+        "bench"
+      ],
+      "addresses": {
+        "arm_drift_forward": 1,
+        "asymmetric_overhead_reach": 0.5
+      },
+      "contraindications": {
+        "shoulder_impingement": "caution",
+        "shoulder_instability": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "seconds": 40,
+        "perSide": true
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "wall_slide",
+      "name": "Wall slide with lift-off",
+      "pattern": "mobility",
+      "role": "activation",
+      "level": 1,
+      "equipment": [
+        "wall"
+      ],
+      "addresses": {
+        "arm_drift_forward": 1,
+        "asymmetric_overhead_reach": 1
+      },
+      "contraindications": {
+        "shoulder_impingement": "caution",
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 12,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "prone_y_raise",
+      "name": "Prone Y raise",
+      "pattern": "mobility",
+      "role": "activation",
+      "level": 2,
+      "equipment": [
+        "bench_optional"
+      ],
+      "addresses": {
+        "arm_drift_forward": 1,
+        "asymmetric_overhead_reach": 0.5
+      },
+      "contraindications": {
+        "pregnancy_20wk_plus": "exclude",
+        "shoulder_impingement": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 12,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "band_pull_apart",
+      "name": "Band pull-apart",
+      "pattern": "pull_horizontal",
+      "role": "activation",
+      "level": 1,
+      "equipment": [
+        "band"
+      ],
+      "addresses": {
+        "arm_drift_forward": 0.5
+      },
+      "contraindications": {
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 15,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "dead_bug",
+      "name": "Dead bug",
+      "pattern": "core",
+      "role": "activation",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "excessive_forward_lean": 1,
+        "arm_drift_forward": 0.5
+      },
+      "contraindications": {
+        "pregnancy_20wk_plus": "exclude",
+        "postpartum_12wk": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "lumbar"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [
+        "Low back stays heavy on the floor"
+      ],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "glute_bridge",
+      "name": "Glute bridge",
+      "pattern": "hinge",
+      "role": "activation",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "excessive_forward_lean": 0.5,
+        "knee_valgus": 0.5,
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 12,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "single_leg_glute_bridge"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "banded_clamshell",
+      "name": "Banded clamshell",
+      "pattern": "mobility",
+      "role": "activation",
+      "level": 1,
+      "equipment": [
+        "miniband"
+      ],
+      "addresses": {
+        "knee_valgus": 1,
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 15,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "lateral_band_walk"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "lateral_band_walk",
+      "name": "Lateral band walk",
+      "pattern": "mobility",
+      "role": "activation",
+      "level": 1,
+      "equipment": [
+        "miniband"
+      ],
+      "addresses": {
+        "knee_valgus": 1,
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "balance_impaired": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip",
+        "knee"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 12,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "side_plank_short",
+      "name": "Short-lever side plank (knees)",
+      "pattern": "core",
+      "role": "activation",
+      "level": 1,
+      "equipment": [],
+      "addresses": {
+        "lateral_shift": 1,
+        "knee_valgus": 0.5
+      },
+      "contraindications": {
+        "shoulder_pain": "caution",
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "seconds": 20,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "copenhagen_short"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "tibialis_raise",
+      "name": "Tibialis raise against wall",
+      "pattern": "mobility",
+      "role": "activation",
+      "level": 1,
+      "equipment": [
+        "wall"
+      ],
+      "addresses": {
+        "ankle_df_restricted": 0.5,
+        "heel_lift": 0.5
+      },
+      "contraindications": {},
+      "avoidWhen": [],
+      "loadsRegions": [
+        "ankle"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 15,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "single_leg_glute_bridge",
+      "name": "Single-leg glute bridge",
+      "pattern": "hinge",
+      "role": "activation",
+      "level": 2,
+      "equipment": [],
+      "addresses": {
+        "lateral_shift": 1,
+        "knee_valgus": 0.5
+      },
+      "contraindications": {
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 10,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 30
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "copenhagen_short",
+      "name": "Short-lever Copenhagen plank",
+      "pattern": "core",
+      "role": "activation",
+      "level": 3,
+      "equipment": [
+        "bench"
+      ],
+      "addresses": {
+        "lateral_shift": 0.5,
+        "knee_valgus": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "pregnancy_20wk_plus": "exclude",
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip",
+        "knee"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "seconds": 15,
+        "perSide": true,
+        "rpe": 7,
+        "restS": 45
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "counterbalance_squat",
+      "name": "Counterbalance squat (plate held forward)",
+      "pattern": "squat",
+      "role": "integration",
+      "level": 1,
+      "equipment": [
+        "plate"
+      ],
+      "addresses": {
+        "excessive_forward_lean": 1,
+        "squat_depth_limited": 0.5
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "rpe": 6,
+        "restS": 60
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "banded_knee_squat",
+      "name": "Bodyweight squat with miniband above knees",
+      "pattern": "squat",
+      "role": "integration",
+      "level": 1,
+      "equipment": [
+        "miniband"
+      ],
+      "addresses": {
+        "knee_valgus": 1
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "patellofemoral_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "rpe": 6,
+        "restS": 60
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "wall_facing_squat",
+      "name": "Wall-facing squat",
+      "pattern": "squat",
+      "role": "integration",
+      "level": 2,
+      "equipment": [
+        "wall"
+      ],
+      "addresses": {
+        "excessive_forward_lean": 1,
+        "arm_drift_forward": 1
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "exclude",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 6,
+        "rpe": 6,
+        "restS": 60
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "dowel_overhead_squat",
+      "name": "Dowel overhead squat",
+      "pattern": "squat",
+      "role": "integration",
+      "level": 2,
+      "equipment": [
+        "dowel"
+      ],
+      "addresses": {
+        "arm_drift_forward": 1,
+        "excessive_forward_lean": 1,
+        "asymmetric_overhead_reach": 0.5
+      },
+      "contraindications": {
+        "shoulder_impingement": "exclude",
+        "shoulder_pain": "caution",
+        "shoulder_instability": "caution",
+        "hip_replacement_posterior": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder",
+        "knee",
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "rpe": 6,
+        "restS": 60
+      },
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "lateral_lunge",
+      "name": "Lateral lunge",
+      "pattern": "lunge",
+      "role": "integration",
+      "level": 2,
+      "equipment": [],
+      "addresses": {
+        "lateral_shift": 0.5,
+        "hip_flexion_limited": 0.5,
+        "knee_valgus": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "hip_replacement_posterior": "caution",
+        "balance_impaired": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 60
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "supported_single_leg_rdl",
+      "name": "Single-leg RDL with hand support",
+      "pattern": "hinge",
+      "role": "integration",
+      "level": 2,
+      "equipment": [
+        "dumbbell_optional"
+      ],
+      "addresses": {
+        "lateral_shift": 1,
+        "knee_valgus": 0.5
+      },
+      "contraindications": {
+        "balance_impaired": "caution",
+        "low_back_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip",
+        "lumbar"
+      ],
+      "defaultDose": {
+        "sets": 2,
+        "reps": 8,
+        "perSide": true,
+        "rpe": 6,
+        "restS": 60
+      },
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "goblet_box_squat",
+      "name": "Goblet squat to box",
+      "pattern": "squat",
+      "role": "main",
+      "level": 1,
+      "equipment": [
+        "dumbbell",
+        "box"
+      ],
+      "addresses": {
+        "squat_depth_limited": 1,
+        "excessive_forward_lean": 0.5,
+        "knee_valgus": 0.5
+      },
+      "contraindications": {
+        "hip_replacement_posterior": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "heels_elevated_goblet_squat",
+        "goblet_squat"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "heels_elevated_goblet_squat",
+      "name": "Heels-elevated goblet squat",
+      "pattern": "squat",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell",
+        "slant_board"
+      ],
+      "addresses": {
+        "ankle_df_restricted": 1,
+        "heel_lift": 1,
+        "squat_depth_limited": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "patellofemoral_pain": "caution",
+        "hip_replacement_posterior": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "goblet_squat"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "goblet_squat",
+      "name": "Goblet squat",
+      "pattern": "squat",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "knee_pain": "caution",
+        "hip_replacement_posterior": "caution"
+      },
+      "avoidWhen": [
+        "ankle_df_restricted",
+        "heel_lift",
+        "squat_depth_limited"
+      ],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "front_squat"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "front_squat",
+      "name": "Barbell front squat",
+      "pattern": "squat",
+      "role": "main",
+      "level": 3,
+      "equipment": [
+        "barbell",
+        "rack"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "wrist_pain": "caution",
+        "knee_pain": "caution",
+        "hypertension_uncontrolled": "caution",
+        "osteoporosis": "caution"
+      },
+      "avoidWhen": [
+        "ankle_df_restricted",
+        "heel_lift",
+        "arm_drift_forward",
+        "knee_valgus"
+      ],
+      "loadsRegions": [
+        "knee",
+        "hip",
+        "wrist"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "back_squat"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "back_squat",
+      "name": "Barbell back squat",
+      "pattern": "squat",
+      "role": "main",
+      "level": 4,
+      "equipment": [
+        "barbell",
+        "rack"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "low_back_pain": "caution",
+        "osteoporosis": "caution",
+        "hypertension_uncontrolled": "caution",
+        "shoulder_instability": "caution",
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [
+        "ankle_df_restricted",
+        "heel_lift",
+        "excessive_forward_lean",
+        "knee_valgus",
+        "lateral_shift"
+      ],
+      "loadsRegions": [
+        "knee",
+        "hip",
+        "lumbar",
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "dowel_hip_hinge",
+      "name": "Dowel hip hinge",
+      "pattern": "hinge",
+      "role": "main",
+      "level": 1,
+      "equipment": [
+        "dowel"
+      ],
+      "addresses": {
+        "excessive_forward_lean": 0.5
+      },
+      "contraindications": {},
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "kettlebell_deadlift"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "kettlebell_deadlift",
+      "name": "Kettlebell deadlift",
+      "pattern": "hinge",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "kettlebell"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "low_back_pain": "caution",
+        "lumbar_flexion_intolerant": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "hip",
+        "lumbar"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "trap_bar_deadlift",
+        "dumbbell_rdl"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "dumbbell_rdl",
+      "name": "Dumbbell Romanian deadlift",
+      "pattern": "hinge",
+      "role": "main",
+      "level": 3,
+      "equipment": [
+        "dumbbell"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "low_back_pain": "caution",
+        "lumbar_flexion_intolerant": "caution",
+        "osteoporosis": "caution"
+      },
+      "avoidWhen": [
+        "lateral_shift"
+      ],
+      "loadsRegions": [
+        "hip",
+        "lumbar"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "trap_bar_deadlift",
+      "name": "Trap bar deadlift",
+      "pattern": "hinge",
+      "role": "main",
+      "level": 3,
+      "equipment": [
+        "trap_bar"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "low_back_pain": "caution",
+        "lumbar_flexion_intolerant": "caution",
+        "osteoporosis": "caution",
+        "hypertension_uncontrolled": "caution"
+      },
+      "avoidWhen": [
+        "lateral_shift"
+      ],
+      "loadsRegions": [
+        "hip",
+        "lumbar",
+        "knee"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "barbell_deadlift"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "barbell_deadlift",
+      "name": "Barbell deadlift",
+      "pattern": "hinge",
+      "role": "main",
+      "level": 4,
+      "equipment": [
+        "barbell"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "low_back_pain": "caution",
+        "lumbar_flexion_intolerant": "exclude",
+        "osteoporosis": "exclude",
+        "hypertension_uncontrolled": "caution",
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [
+        "lateral_shift",
+        "hip_flexion_limited"
+      ],
+      "loadsRegions": [
+        "hip",
+        "lumbar"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "split_squat",
+      "name": "Split squat",
+      "pattern": "lunge",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell_optional"
+      ],
+      "addresses": {
+        "lateral_shift": 1,
+        "knee_valgus": 0.5,
+        "hip_flexion_limited": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "patellofemoral_pain": "caution",
+        "balance_impaired": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": null,
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "reverse_lunge",
+        "rear_foot_elevated_split_squat"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "reverse_lunge",
+      "name": "Dumbbell reverse lunge",
+      "pattern": "lunge",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell"
+      ],
+      "addresses": {
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "balance_impaired": "caution"
+      },
+      "avoidWhen": [
+        "knee_valgus"
+      ],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": null,
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "rear_foot_elevated_split_squat",
+      "name": "Rear-foot-elevated split squat",
+      "pattern": "lunge",
+      "role": "main",
+      "level": 3,
+      "equipment": [
+        "bench",
+        "dumbbell"
+      ],
+      "addresses": {
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "knee_pain": "caution",
+        "patellofemoral_pain": "caution",
+        "balance_impaired": "exclude"
+      },
+      "avoidWhen": [
+        "knee_valgus"
+      ],
+      "loadsRegions": [
+        "knee",
+        "hip"
+      ],
+      "defaultDose": null,
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "incline_push_up",
+      "name": "Incline push-up",
+      "pattern": "push_horizontal",
+      "role": "main",
+      "level": 1,
+      "equipment": [
+        "bench"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "wrist_pain": "caution",
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder",
+        "wrist"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "push_up"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "push_up",
+      "name": "Push-up",
+      "pattern": "push_horizontal",
+      "role": "main",
+      "level": 2,
+      "equipment": [],
+      "addresses": {},
+      "contraindications": {
+        "wrist_pain": "caution",
+        "shoulder_pain": "caution",
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder",
+        "wrist"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "dumbbell_bench_press",
+      "name": "Dumbbell bench press",
+      "pattern": "push_horizontal",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "shoulder_pain": "caution",
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "half_kneeling_landmine_press",
+      "name": "Half-kneeling landmine press",
+      "pattern": "push_vertical",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "landmine",
+        "barbell"
+      ],
+      "addresses": {
+        "asymmetric_overhead_reach": 0.5
+      },
+      "contraindications": {
+        "shoulder_pain": "caution",
+        "knee_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "seated_dumbbell_press"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "seated_dumbbell_press",
+      "name": "Seated dumbbell overhead press",
+      "pattern": "push_vertical",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "shoulder_impingement": "exclude",
+        "shoulder_pain": "caution",
+        "shoulder_instability": "caution"
+      },
+      "avoidWhen": [
+        "arm_drift_forward",
+        "asymmetric_overhead_reach"
+      ],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "standing_barbell_press"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "standing_barbell_press",
+      "name": "Standing barbell overhead press",
+      "pattern": "push_vertical",
+      "role": "main",
+      "level": 3,
+      "equipment": [
+        "barbell",
+        "rack"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "shoulder_impingement": "exclude",
+        "shoulder_pain": "caution",
+        "low_back_pain": "caution",
+        "lumbar_extension_intolerant": "caution",
+        "hypertension_uncontrolled": "caution"
+      },
+      "avoidWhen": [
+        "arm_drift_forward",
+        "asymmetric_overhead_reach",
+        "excessive_forward_lean"
+      ],
+      "loadsRegions": [
+        "shoulder",
+        "lumbar"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "chest_supported_row",
+      "name": "Chest-supported dumbbell row",
+      "pattern": "pull_horizontal",
+      "role": "main",
+      "level": 1,
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "addresses": {
+        "arm_drift_forward": 0.5
+      },
+      "contraindications": {
+        "pregnancy_20wk_plus": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "suspension_row",
+      "name": "Suspension trainer row",
+      "pattern": "pull_horizontal",
+      "role": "main",
+      "level": 1,
+      "equipment": [
+        "trx"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "cable_row"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "cable_row",
+      "name": "Seated cable row",
+      "pattern": "pull_horizontal",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "cable"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "low_back_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "lat_pulldown",
+      "name": "Lat pulldown",
+      "pattern": "pull_vertical",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "cable"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "shoulder_impingement": "caution",
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "assisted_pull_up"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "assisted_pull_up",
+      "name": "Band-assisted pull-up",
+      "pattern": "pull_vertical",
+      "role": "main",
+      "level": 3,
+      "equipment": [
+        "pull_up_bar",
+        "band"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "shoulder_impingement": "caution",
+        "shoulder_instability": "caution",
+        "shoulder_pain": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "shoulder"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "farmer_carry",
+      "name": "Farmer carry",
+      "pattern": "carry",
+      "role": "main",
+      "level": 1,
+      "equipment": [
+        "dumbbell"
+      ],
+      "addresses": {},
+      "contraindications": {
+        "hypertension_uncontrolled": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "wrist"
+      ],
+      "defaultDose": null,
+      "unilateral": false,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [
+        "suitcase_carry"
+      ],
+      "libraryVersion": "lib-v0-2026-12-01"
+    },
+    {
+      "id": "suitcase_carry",
+      "name": "Suitcase carry (one side)",
+      "pattern": "carry",
+      "role": "main",
+      "level": 2,
+      "equipment": [
+        "dumbbell"
+      ],
+      "addresses": {
+        "lateral_shift": 0.5
+      },
+      "contraindications": {
+        "low_back_pain": "caution",
+        "balance_impaired": "caution"
+      },
+      "avoidWhen": [],
+      "loadsRegions": [
+        "lumbar"
+      ],
+      "defaultDose": null,
+      "unilateral": true,
+      "impact": false,
+      "cues": [],
+      "progressesTo": [],
+      "libraryVersion": "lib-v0-2026-12-01"
+    }
+  ]
+}

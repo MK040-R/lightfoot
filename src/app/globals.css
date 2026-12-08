@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Lightfoot design tokens, taken from the healthmate engine and the approved owner prototype:
+   navy sidebar, brand green, blue accent, Geist, lucide icons. shadcn/ui variables map onto them. */
+
+:root {
+  --radius: 0.75rem;
+
+  --background: #f3f6f8;
+  --foreground: #13232b;
+  --card: #ffffff;
+  --card-foreground: #13232b;
+  --popover: #ffffff;
+  --popover-foreground: #13232b;
+  --primary: #0f4c3f;           /* brand green */
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2ef;         /* brand soft */
+  --secondary-foreground: #0f4c3f;
+  --muted: #f1f5f4;
+  --muted-foreground: #5b6b73;
+  --accent: #f1f5f4;            /* shadcn hover surface */
+  --accent-foreground: #13232b;
+  --destructive: #b42318;
+  --border: #dde5e9;
+  --input: #dde5e9;
+  --ring: #1d6fe0;
+
+  --sidebar: #0d1b33;           /* navy */
+  --sidebar-foreground: #c9d3e3;
+  --sidebar-primary: #ffffff;
+  --sidebar-accent: #16294a;
+  --sidebar-border: #16294a;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@theme {
+  --color-brand: #0f4c3f;
+  --color-brand-strong: #0b3a30;
+  --color-brand-soft: #e6f2ef;
+  --color-accent-blue: #1d6fe0;
+  --color-navy: #0d1b33;
+  --color-navy-soft: #16294a;
+  --color-good: #1f7a57;
+  --color-good-soft: #e5f4ec;
+  --color-warn: #9a4a12;
+  --color-warn-soft: #fcefe3;
+  --color-bad: #b42318;
+  --color-bad-soft: #fde8e7;
+}
+
+@layer base {
+  * { @apply border-border; min-width: 0; }
+  html { color-scheme: light; }
+  body { @apply bg-background text-foreground antialiased; font-size: 14px; line-height: 1.5; }
+}
