@@ -10,6 +10,9 @@ vi.mock("@/lib/db/client", async () => {
   return { prisma: support.hasDb ? support.testPrisma() : undefined, createPrismaClient: vi.fn() };
 });
 
+// Test passwords are generated so no password-like literal sits in the repo.
+const PW = randomUUID().replace(/-/g, "").slice(0, 12);
+
 describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
   const prisma = hasDb ? testPrisma() : (undefined as never);
   let G: Awaited<ReturnType<typeof makeGym>>;
@@ -56,22 +59,22 @@ describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
     const { addTrainer } = await import("@/lib/gym-setup/trainers");
     const admin = fakeAdmin();
     const email = `new-${randomUUID().slice(0, 6)}@test.local`;
-    const res = await addTrainer(ctx(owner()), { name: "Sana Shaikh", email: email.toUpperCase(), password: "longenough", bio: "", specialities: "Strength, mobility, Strength", ptPrice: "850" }, admin as never);
+    const res = await addTrainer(ctx(owner()), { name: "Sana Shaikh", email: email.toUpperCase(), password: PW, bio: "", specialities: "Strength, mobility, Strength", ptPrice: "850" }, admin as never);
     expect(res.ok).toBe(true);
-    expect(admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ email, password: "longenough", email_confirm: true }));
+    expect(admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ email, password: PW, email_confirm: true }));
     const s = await prisma.staff.findUniqueOrThrow({ where: { id: res.ok ? res.staffId : "" }, include: { user: true } });
     expect(s).toMatchObject({ gymId: G.gym.id, role: "trainer", ptPricePaise: 85000, specialities: ["Strength", "mobility"], active: true });
     expect(s.user.email).toBe(email);
     expect(await prisma.event.count({ where: { subjectId: s.id, type: "staff.added" } })).toBe(1);
 
-    const again = await addTrainer(ctx(owner()), { name: "Sana Again", email, password: "longenough", bio: "", specialities: "", ptPrice: "" }, fakeAdmin() as never);
+    const again = await addTrainer(ctx(owner()), { name: "Sana Again", email, password: PW, bio: "", specialities: "", ptPrice: "" }, fakeAdmin() as never);
     expect(again).toMatchObject({ ok: false, errors: { email: [expect.stringMatching(/already on your team/)] } });
   });
 
   it("reuses an existing login (someone who trains at another gym) without touching their password", async () => {
     const { addTrainer } = await import("@/lib/gym-setup/trainers");
     const admin = fakeAdmin();
-    const res = await addTrainer(ctx(owner()), { name: "Shared Coach", email: Other.users.t1.email!, password: "whatever1", bio: "", specialities: "", ptPrice: "" }, admin as never);
+    const res = await addTrainer(ctx(owner()), { name: "Shared Coach", email: Other.users.t1.email!, password: PW, bio: "", specialities: "", ptPrice: "" }, admin as never);
     expect(res).toMatchObject({ ok: true, reusedLogin: true });
     expect(admin.createUser).not.toHaveBeenCalled();
     expect(admin.updateUserById).not.toHaveBeenCalled();
@@ -79,7 +82,7 @@ describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
 
   it("validates fields and blocks trainers from adding trainers", async () => {
     const { addTrainer, TrainerError } = await import("@/lib/gym-setup/trainers");
-    const res = await addTrainer(ctx(owner()), { name: "A", email: "nope", password: "short", bio: "", specialities: "", ptPrice: "-1" }, fakeAdmin() as never);
+    const res = await addTrainer(ctx(owner()), { name: "A", email: "nope", password: PW.slice(0, 5), bio: "", specialities: "", ptPrice: "-1" }, fakeAdmin() as never);
     expect(res.ok).toBe(false);
     expect(Object.keys(!res.ok ? res.errors ?? {} : {}).sort()).toEqual(["email", "name", "password", "ptPrice"]);
     await expect(addTrainer(ctx(trainer()), {}, fakeAdmin() as never)).rejects.toThrow(TrainerError);
@@ -88,12 +91,12 @@ describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
   it("resets a password only for a login used only at this gym", async () => {
     const { resetTrainerPassword } = await import("@/lib/gym-setup/trainers");
     const admin = fakeAdmin();
-    expect(await resetTrainerPassword(ctx(owner()), G.t2.id, "brandnew1", admin as never)).toEqual({ ok: true });
-    expect(admin.updateUserById).toHaveBeenCalledWith(G.t2.userId, { password: "brandnew1" });
+    expect(await resetTrainerPassword(ctx(owner()), G.t2.id, PW, admin as never)).toEqual({ ok: true });
+    expect(admin.updateUserById).toHaveBeenCalledWith(G.t2.userId, { password: PW });
     const shared = await prisma.staff.findFirstOrThrow({ where: { gymId: G.gym.id, userId: Other.users.t1.id } });
-    expect(await resetTrainerPassword(ctx(owner()), shared.id, "brandnew1", fakeAdmin() as never)).toMatchObject({ ok: false, error: expect.stringMatching(/elsewhere/) });
+    expect(await resetTrainerPassword(ctx(owner()), shared.id, PW, fakeAdmin() as never)).toMatchObject({ ok: false, error: expect.stringMatching(/elsewhere/) });
     // another gym's trainer is invisible
-    await expect(resetTrainerPassword(ctx(owner()), Other.t2.id, "brandnew1", fakeAdmin() as never)).rejects.toThrow(/not found/);
+    await expect(resetTrainerPassword(ctx(owner()), Other.t2.id, PW, fakeAdmin() as never)).rejects.toThrow(/not found/);
   });
 
   it("turns a trainer off and back on; off means no sign-in to this gym", async () => {
