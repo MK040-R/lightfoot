@@ -60,7 +60,7 @@ Lightfoot lives in **two repositories** that talk through a small API.
 | Document | What it covers |
 | --- | --- |
 | [Business requirements (BRD)](docs/BRD.md) | The problem, every user journey, the rules the product follows, risks and how we measure success |
-| [Build plan](docs/BUILD_PLAN.md) | The order we build in, how the app connects to the movement engine, and what each wave delivers |
+| [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | How we build it: stack, architecture and design rules, key flows, data model, milestones, testing, deployment and risks |
 
 ## Status
 
@@ -82,8 +82,13 @@ We build in the order of the loop, and each wave ends with something a gym can u
 
 ## Tech stack
 
-- Next.js and TypeScript, one app for owners, trainers and members
-- Supabase for the database, sign-in and file storage, hosted in Mumbai so data stays in India
-- WhatsApp for alerts and payments, with one number per gym
+The same stack as the movement engine, so code and people move between the two:
 
-Setup instructions will appear here once the first code lands.
+- Next.js (App Router) and TypeScript, Tailwind CSS and shadcn/ui: one app for owners, trainers and members
+- Vercel, with functions in Mumbai
+- Supabase for sign-in, file storage and the Postgres database, hosted in Mumbai so data stays in India
+- Prisma for every database read and write, from server code only; Prisma Migrate owns the schema
+- WhatsApp for alerts and payments, with one number per gym
+- Vitest and Playwright for tests
+
+Details and the reasons are in the [implementation plan](docs/IMPLEMENTATION_PLAN.md). Setup instructions will appear here once the first code lands.

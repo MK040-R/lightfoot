@@ -1,6 +1,6 @@
 # Lightfoot: Business Requirements
 
-Version 0.4, 8 December 2026. Replaces v0.3 (3 December). The build order is in [BUILD_PLAN.md](BUILD_PLAN.md).
+Version 0.4, 8 December 2026. Replaces v0.3 (3 December). How it is built is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 **What changed since v0.3.** The product is now called Lightfoot. The core loop has two tracks after conversion (plan, or personal training). Booking, trainer profiles, renewals and online payment moved into the pilot. Members can sign themselves up. Check-ins earn points and are the attendance source. At-risk is two fixed rules, and at-risk members get an offer, not just a reminder. Full test videos are recorded and stored. There is no front desk role. Members use an app that needs no download, and WhatsApp carries only alerts. Direct PT attribution is dropped. The re-test cadence is 4 weeks everywhere. Every user journey is now in this document.
 
