@@ -39,27 +39,17 @@ Without `TEST_DATABASE_URL` the database tests (tenancy, RLS, member logins) are
 
 ## Vercel
 
-Deploys run from GitHub Actions with the Vercel CLI (`.github/workflows/ci.yml`, job `deploy`), after
-the checks pass: every pull request gets a preview, every push to `main` goes to production.
-Functions are pinned to Mumbai (`bom1`) in `vercel.json`. We don't use Vercel's own Git integration
-because it's connected to a different GitHub account than the one that owns this repository.
+Vercel deploys through its own GitHub integration: every pull request gets a preview, every merge
+to `main` goes to production. Functions are pinned to Mumbai (`bom1`) in `vercel.json`.
 
-One-time setup (no Vercel project needs to exist first; skip the dashboard's "Import Git repository"):
-
-1. **Create a token.** vercel.com → Account Settings → Tokens → Create. Scope: your account.
-   Copy it once; Vercel won't show it again.
-2. **Add it to GitHub.** github.com/murali460/lightfoot → Settings → Secrets and variables →
-   Actions → New repository secret, name `VERCEL_TOKEN`. That's the only secret needed.
-3. **Let it run once.** The next push to a pull request (or re-running the CI workflow) creates the
-   Vercel project `lightfoot` and deploys a preview. The app won't work yet: it has no settings.
-4. **Add the app's env vars in Vercel.** The project now appears in your Vercel dashboard. Project →
-   Settings → Environment Variables: everything in `.env.example`, for Production and for Preview.
-   Production uses Lightfoot India (`fcnaleraxyczetzxpcgy`). Preview should point at a separate
-   staging Supabase project; until one exists, previews share production data, so don't test
-   destructive things there. Then re-run the deploy.
-
-Production deploys run `prisma migrate deploy` with Production's `DIRECT_URL` before building.
-Previews never migrate. Without `VERCEL_TOKEN` the deploy job skips itself and CI stays green.
+- **Import:** Vercel → Add New → Project → Import `MK040-R/lightfoot`. Framework: Next.js (detected).
+  Leave build and install commands as they are; `vercel.json` sets the build command.
+- **Environment variables:** everything in `.env.example`, entered on the Import screen or later under
+  Project → Settings → Environment Variables. Production uses Lightfoot India (`fcnaleraxyczetzxpcgy`).
+  Preview should point at a separate staging Supabase project; until one exists, previews share
+  production data, so don't test destructive things there.
+- **Migrations:** production builds run `prisma migrate deploy` (using `DIRECT_URL`) before building.
+  Preview builds never migrate.
 
 ## Rules for code (read before adding a feature)
 
