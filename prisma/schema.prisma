@@ -140,6 +140,9 @@ model Member {
   pausedUntil    DateTime?    @map("paused_until") @db.Date
   alertSettings  Json         @default("{}") @map("alert_settings")
   trainingOptIn  Boolean      @default(false) @map("training_opt_in")
+  trialStartsOn  DateTime?    @map("trial_starts_on") @db.Date // leads: trial booked for these dates
+  trialEndsOn    DateTime?    @map("trial_ends_on") @db.Date
+  closedReason   String?      @map("closed_reason") // leads: why the lead was closed
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -177,6 +180,7 @@ model FollowUp {
   memberId String    @map("member_id") @db.Uuid
   dueAt    DateTime  @map("due_at") @db.Timestamptz
   kind     String
+  note     String?
   doneAt   DateTime? @map("done_at") @db.Timestamptz
   doneBy   String?   @map("done_by") @db.Uuid
 
