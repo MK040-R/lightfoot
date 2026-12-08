@@ -3,7 +3,7 @@
  * RULES_VERSION next to it. Bump the version whenever a value changes.
  * Values marked PLACEHOLDER wait for the biomechanist.
  */
-export const RULES_VERSION = "2026-12-08.1";
+export const RULES_VERSION = "2026-12-08.2";
 
 export const RULES = {
   retest: {
@@ -27,6 +27,9 @@ export const RULES = {
   checkIn: {
     radiusM: 150,
     pointsPerDay: 1,
+  },
+  trial: {
+    defaultDays: 7, // a booked trial runs this many days unless the trainer picks other dates
   },
   followUps: {
     leadDays: [1, 3, 7],
