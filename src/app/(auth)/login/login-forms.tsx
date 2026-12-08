@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { signInMember, signInStaff, type LoginState } from "./actions";
 
-export function LoginForms({ initial }: { initial: "staff" | "member" }) {
+export function LoginForms({ initial, next }: { initial: "staff" | "member"; next?: string }) {
   const [tab, setTab] = useState(initial);
   const [staffState, staffAction, staffPending] = useActionState<LoginState, FormData>(signInStaff, {});
   const [memberState, memberAction, memberPending] = useActionState<LoginState, FormData>(signInMember, {});
@@ -31,6 +31,7 @@ export function LoginForms({ initial }: { initial: "staff" | "member" }) {
 
       {tab === "member" ? (
         <form action={memberAction} className="flex flex-col gap-4" aria-label="Member sign in">
+          {next && <input type="hidden" name="next" value={next} />}
           <div className="grid gap-2">
             <Label htmlFor="phone">Phone number</Label>
             <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" required />

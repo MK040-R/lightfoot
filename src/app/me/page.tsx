@@ -1,13 +1,70 @@
-import { ComingSoon } from "@/components/coming-soon";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CircleCheck, Footprints, Target } from "lucide-react";
 import { PageHeader } from "@/components/shell/app-shell";
+import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
+import { InstallCard } from "@/components/member/install-card";
 import { requireMember } from "@/lib/auth/context";
+import { latestIntake } from "@/lib/intake/read";
+import { SCREEN_COPY } from "@/lib/intake/screen";
+import { GOALS } from "@/lib/intake/catalogue";
+import { CONSENT_WORDING } from "@/lib/consent/wording";
 
-export default async function MemberHome() {
-  const { actor, gym } = await requireMember();
+const SCREEN_ALERT = { green: "good", amber: "warn", red: "bad" } as const;
+
+export default async function MemberHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+  const ctx = await requireMember();
+  const intake = await latestIntake(ctx, ctx.actor.memberId);
+  if (!intake) redirect("/welcome");
+  const { welcome } = await searchParams;
+  const tested = await ctx.db.testSession.count({ where: { memberId: ctx.actor.memberId, status: "completed" } });
+  const goal = GOALS.find((g) => g.key === intake.goal);
+  const screen = SCREEN_COPY[intake.screen];
+
   return (
     <>
-      <PageHeader eyebrow={gym.name} title={`Hi ${actor.name.split(" ")[0]}`} />
-      <ComingSoon wave={1} what="Your next session, check-in and latest result." />
+      <PageHeader eyebrow={ctx.gym.name} title={`Hi ${ctx.actor.name.split(" ")[0]}`} />
+      <div className="flex flex-col gap-3">
+        {welcome && (
+          <Alert variant="good" className="flex items-center gap-2">
+            <CircleCheck className="size-4 shrink-0" aria-hidden /> You&apos;re all set. Your trainer can see your answers now.
+          </Alert>
+        )}
+
+        {intake.screen !== "green" && (
+          <Alert variant={SCREEN_ALERT[intake.screen]}>
+            <div className="font-semibold">{screen.title}</div>
+            <div className="mt-1 text-sm">{screen.body}</div>
+          </Alert>
+        )}
+
+        {tested === 0 && intake.screen !== "red" && (
+          <Card className="gap-2">
+            <div className="flex items-center gap-2 font-semibold">
+              <Footprints className="size-5 text-brand" aria-hidden /> Next: your movement test
+            </div>
+            <p className="text-sm">
+              On your next visit, your trainer takes you through a few simple moves. You get a report on how well your body moves and what to work on first.
+            </p>
+            <p className="text-sm text-muted-foreground">{CONSENT_WORDING.test_recording.text()}</p>
+          </Card>
+        )}
+
+        <Card className="gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold">
+              <Target className="size-5 text-brand" aria-hidden /> Your goal
+            </div>
+            <Link href="/welcome?update=1" className="text-sm font-semibold text-accent-blue">Change</Link>
+          </div>
+          <p className="text-sm">{goal?.label}{intake.goalNote ? `: ${intake.goalNote}` : ""}</p>
+        </Card>
+
+        <InstallCard />
+
+        <p className="px-1 text-sm text-muted-foreground">Your plan, bookings and progress show up here after your first test.</p>
+      </div>
     </>
   );
 }

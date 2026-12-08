@@ -74,3 +74,24 @@ forgotten password (`setMemberPassword` in `src/lib/auth/member-accounts.ts`). U
 phone maps to a fixed address on `MEMBER_LOGIN_DOMAIN` and uses Supabase's email + password sign-in,
 because Supabase's phone sign-in needs an SMS provider. When WhatsApp or SMS codes are added, the
 same auth user gets a phone and signs in with a code; member rows don't change.
+
+## Member door (QR sign-up, intake, installable app)
+
+- **The gym's link** is `https://<domain>/join/<gym-slug>`; print it as a QR code at the front desk.
+  The page creates an enquiry (`source = qr`) and the login on the server, signs the person in and
+  sends them to `/welcome` for intake. A lead the trainer already added is claimed instead of
+  duplicated, but a record that already holds an intake or a test can't be claimed by phone number
+  alone (no codes yet): the trainer sets that member's password.
+- **Already signed in at another gym?** The same link shows "Join <gym>" and adds a member record to
+  the same login. A number that already has a login is sent to sign in, never re-passworded.
+- **Intake** (`src/lib/intake`, form in `src/components/intake/intake-form.tsx`) is shared with the
+  trainer side: call `saveIntake(ctx, memberId, input)`; `memberScope` decides who may write.
+  Condition keys match the exercise library's contraindication tags where one exists.
+- **Health screen** (`src/lib/intake/screen.ts`) is a PLACEHOLDER until the biomechanist signs it:
+  chest pain, fainting or dizziness, "exercise only under supervision", uncontrolled blood pressure
+  and surgery in the last 3 months make it red; any other answer makes it amber.
+- **Consent wording** lives in `src/lib/consent/wording.ts` with a version per text. The movement
+  test line has no tick (decided 8 Dec 2026) and is stored as a `test_recording` consent row with
+  its wording version. A unit test fails if any copy claims the video isn't kept.
+- **Installable:** `src/app/manifest.ts`, `public/sw.js` (offline page only; pages are never served
+  from cache), icons in `public/icons` (stand-in footprint icon until there's a logo).

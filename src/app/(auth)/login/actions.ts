@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { memberLoginEmail, normalizeIndianPhone } from "@/lib/auth/phone";
 import { GYM_COOKIE } from "@/lib/auth/context";
+import { safeJoinPath } from "@/lib/join/next";
 
 export type LoginState = { error?: string };
 
@@ -30,7 +31,7 @@ export async function signInMember(_: LoginState, form: FormData): Promise<Login
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({ email: memberLoginEmail(phone), password: parsed.data.password });
   if (error) return { error: WRONG + " Forgot it? Ask your trainer to reset it." };
-  redirect("/me");
+  redirect(safeJoinPath(form.get("next")) ?? "/me"); // back to a gym's join link, if they came from one
 }
 
 export async function signOut() {
