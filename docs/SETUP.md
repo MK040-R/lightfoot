@@ -44,24 +44,22 @@ the checks pass: every pull request gets a preview, every push to `main` goes to
 Functions are pinned to Mumbai (`bom1`) in `vercel.json`. We don't use Vercel's own Git integration
 because it's connected to a different GitHub account than the one that owns this repository.
 
-One-time setup:
+One-time setup (no Vercel project needs to exist first; skip the dashboard's "Import Git repository"):
 
-1. **Create the project.** On a computer with Node: `npx vercel login`, then in a clone of this
-   repository `npx vercel link` (answer: your Vercel account, "link to existing project?" no, name
-   `lightfoot`). This writes `.vercel/project.json` (git-ignored) with `orgId` and `projectId`.
-   Or create the project in the Vercel dashboard (Add New → Project → skip the Git import) and copy
-   the IDs from Project Settings → General (Project ID) and Account/Team Settings → General (ID).
-2. **Create a token.** Vercel → Account Settings → Tokens → Create, scope: your account, no expiry
-   or a long one. Copy it once; Vercel won't show it again.
-3. **Add three GitHub secrets.** github.com/murali460/lightfoot → Settings → Secrets and variables →
-   Actions → New repository secret: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
-4. **Add the app's env vars in Vercel** (Project → Settings → Environment Variables), everything in
-   `.env.example`, for Production and for Preview. Production uses Lightfoot India
-   (`fcnaleraxyczetzxpcgy`). Preview should point at a separate staging Supabase project; until one
-   exists, previews share production data, so don't test destructive things there.
+1. **Create a token.** vercel.com → Account Settings → Tokens → Create. Scope: your account.
+   Copy it once; Vercel won't show it again.
+2. **Add it to GitHub.** github.com/murali460/lightfoot → Settings → Secrets and variables →
+   Actions → New repository secret, name `VERCEL_TOKEN`. That's the only secret needed.
+3. **Let it run once.** The next push to a pull request (or re-running the CI workflow) creates the
+   Vercel project `lightfoot` and deploys a preview. The app won't work yet: it has no settings.
+4. **Add the app's env vars in Vercel.** The project now appears in your Vercel dashboard. Project →
+   Settings → Environment Variables: everything in `.env.example`, for Production and for Preview.
+   Production uses Lightfoot India (`fcnaleraxyczetzxpcgy`). Preview should point at a separate
+   staging Supabase project; until one exists, previews share production data, so don't test
+   destructive things there. Then re-run the deploy.
 
 Production deploys run `prisma migrate deploy` with Production's `DIRECT_URL` before building.
-Previews never migrate. Without the three secrets the deploy job skips itself and CI stays green.
+Previews never migrate. Without `VERCEL_TOKEN` the deploy job skips itself and CI stays green.
 
 ## Rules for code (read before adding a feature)
 

@@ -54,8 +54,9 @@ jobs:
           retention-days: 7
 
   # Deploys through the Vercel CLI, because Vercel's Git integration is tied to a different
-  # GitHub account than the one that owns this repository. Set up: docs/SETUP.md → Vercel.
-  # Skipped when the Vercel secrets aren't set (e.g. on forks).
+  # GitHub account than the one that owns this repository. Needs one secret: VERCEL_TOKEN.
+  # The first run creates the Vercel project "lightfoot" under the token's account.
+  # Skipped when the secret isn't set (e.g. on forks). Setup: docs/SETUP.md → Vercel.
   deploy:
     needs: check
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
@@ -66,15 +67,13 @@ jobs:
       cancel-in-progress: false
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
     steps:
-      - name: Check Vercel secrets
+      - name: Check Vercel secret
         id: secrets
         run: |
-          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "Vercel secrets not set; skipping deploy." >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN not set; skipping deploy." >> "$GITHUB_STEP_SUMMARY"
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -89,6 +88,9 @@ jobs:
       - name: Install
         if: steps.secrets.outputs.ok == 'true'
         run: npm ci && npm i -g vercel@latest
+      - name: Link (creates the Vercel project on the first run)
+        if: steps.secrets.outputs.ok == 'true'
+        run: vercel link --yes --project lightfoot --token="$VERCEL_TOKEN" || vercel link --yes --token="$VERCEL_TOKEN"
       - name: Pull Vercel settings and env vars
         if: steps.secrets.outputs.ok == 'true'
         run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
@@ -96,7 +98,11 @@ jobs:
         if: steps.secrets.outputs.ok == 'true' && env.TARGET == 'production'
         run: |
           set -a; . ".vercel/.env.production.local"; set +a
-          npx prisma migrate deploy
+          if [ -z "${DIRECT_URL:-}" ]; then
+            echo "DIRECT_URL not set in Vercel Production env vars; migrations skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            npx prisma migrate deploy
+          fi
       - name: Build
         if: steps.secrets.outputs.ok == 'true'
         run: vercel build $([ "$TARGET" = production ] && echo --prod) --token="$VERCEL_TOKEN"
