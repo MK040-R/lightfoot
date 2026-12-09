@@ -50,6 +50,7 @@ model Gym {
   equipment      GymEquipment[]
   workoutPlans   WorkoutPlan[]
   planVersions   PlanVersion[]
+  planTemplates  PlanTemplate[]
   sessionLogs    SessionLog[]
   painReports    PainReport[]
   trainerSlots   TrainerSlot[]
@@ -111,6 +112,7 @@ model Staff {
   slots           TrainerSlot[]
   ptSubscriptions Subscription[]
   bookingsMade    Booking[]      @relation("BookingCreatedBy")
+  planTemplates   PlanTemplate[]
 
   @@unique([gymId, userId])
   @@index([userId])
@@ -541,6 +543,7 @@ model PlanVersion {
   planId          String     @map("plan_id") @db.Uuid
   version         Int
   sourceSessionId String?    @map("source_session_id") @db.Uuid
+  templateId      String?    @map("template_id") @db.Uuid // the trainer's plan this was assigned from, if any
   content         Json
   status          PlanStatus @default(draft)
   approvedBy      String?    @map("approved_by") @db.Uuid
@@ -549,11 +552,40 @@ model PlanVersion {
 
   gym           Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
   plan          WorkoutPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
-  sourceSession TestSession? @relation(fields: [sourceSessionId], references: [id])
+  sourceSession TestSession?   @relation(fields: [sourceSessionId], references: [id])
+  template      PlanTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
   sessionLogs   SessionLog[]
 
   @@unique([planId, version])
+  @@index([templateId])
   @@map("plan_versions")
+}
+
+/// A workout plan a trainer builds once and gives to many members. Assigning copies the content
+/// into the member's own PlanVersion, so later edits here never change a member's plan silently.
+/// Sharing: "private" (only the author and the owner), "gym" (every trainer), "some" (sharedWith).
+model PlanTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  gymId      String   @map("gym_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid // staff id
+  name       String
+  goal       String? // weight_loss, muscle_building, strength_fitness, event_prep (intake goals)
+  level      String   @default("beginner") // beginner, intermediate, advanced
+  notes      String?
+  content    Json // { days: [{ name, items: [{ ref, name, sets, reps, seconds, restS, perSide, note }] }] }, see src/lib/plans/content.ts
+  sharing    String   @default("private")
+  sharedWith String[] @default([]) @map("shared_with") @db.Uuid
+  copiedFrom String?  @map("copied_from") @db.Uuid
+  archived   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  gym      Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  author   Staff         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  versions PlanVersion[]
+
+  @@index([gymId, archived])
+  @@map("plan_templates")
 }
 
 enum TrainingLocation {

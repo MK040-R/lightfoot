@@ -71,6 +71,9 @@ export function eventText(type: string, data: EventData): string | null {
     case "pt.session_attended": return `PT session ${d.when ?? ""} done`;
     case "pt.no_show": return `Missed PT session ${d.when ?? ""} (counted)`;
     case "pt.session_reopened": return `PT session ${d.when ?? ""} unmarked`;
+    case "plan.assigned": return `Given the plan ${d.plan}`;
+    case "plan.removed": return "Workout plan removed";
+    case "plan.workout_logged": return `Logged ${d.day}: ${d.done} of ${d.of} exercises${d.location === "home" ? " at home" : ""}`;
     case "payment.recorded": return `Paid ${money(d.amountPaise)}${d.method ? ` (${METHOD_LABEL[String(d.method)] ?? d.method})` : ""}${Number(d.duePaise) > 0 ? `, ${money(d.duePaise)} still due` : ""}`;
     case "payment.reported": return `Says they paid ${money(d.amountPaise)} by UPI (ref ${d.reference})`;
     case "payment.confirmed": return `UPI payment of ${money(d.amountPaise)} confirmed`;

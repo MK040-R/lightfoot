@@ -47,6 +47,8 @@ const PERMISSIONS = {
   "pt.markSession": ["owner", "trainer"],
   "attendance.mark": ["owner", "trainer"],
   "member.notes": ["owner", "trainer"],
+  "plans.build": ["owner", "trainer"], // workout plans: build, copy, share (edit only your own; the owner edits any)
+  "plans.assign": ["owner", "trainer"], // give a plan to members (trainers: their members only)
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

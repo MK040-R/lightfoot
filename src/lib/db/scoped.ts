@@ -10,7 +10,7 @@ export const GYM_SCOPED_MODELS = [
   "RetestRequest", "MembershipPlan", "PtPackage", "Subscription", "Payment", "Offer", "GymEquipment",
   "WorkoutPlan", "PlanVersion", "SessionLog", "PainReport", "TrainerSlot", "Booking", "Visit", "MemberNote",
   "PointsEntry", "Reward", "Redemption", "RiskFlag", "Alert", "Message", "MessageTemplate", "CreditEntry", "Event",
-  "PaymentAccount",
+  "PaymentAccount", "PlanTemplate",
 ] as const satisfies readonly Prisma.ModelName[];
 
 /** Models shared by all gyms. Reachable through the scoped client only for reads. */
