@@ -79,7 +79,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title={owner ? "Members" : "My members"}
         sub={`${counts.all ?? 0} ${owner ? "in your gym" : "assigned to you"}${owner ? ". Enquiries and closed leads are under Leads." : ""}`}
-        actions={owner ? <Button asChild variant="outline"><Link href="/gym/leads">Add a lead</Link></Button> : undefined}
+        actions={<>
+          <Button asChild variant="outline"><Link href="/gym/members/check-ins">Check-ins</Link></Button>
+          {owner && <Button asChild variant="outline"><Link href="/gym/leads">Add a lead</Link></Button>}
+        </>}
       />
       <div className="grid gap-4">
         {!owner && (

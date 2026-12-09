@@ -45,6 +45,8 @@ const PERMISSIONS = {
   "sales.correct": ["owner"], // void a payment, cancel a membership
   "memberships.freeze": ["owner"],
   "pt.markSession": ["owner", "trainer"],
+  "attendance.mark": ["owner", "trainer"],
+  "member.notes": ["owner", "trainer"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
