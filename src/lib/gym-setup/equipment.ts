@@ -20,7 +20,7 @@ export type EquipmentItem = {
   unit: string | null;
   provides: string[];
   group: string;
-  /** Line drawing in public/equipment (made by scripts/equipment-art.py), for machines people mix up by name. */
+  /** 3D render in public/equipment (webp, 256 px, white background), so owners can tell machines apart by sight. */
   image: string | null;
 };
 export type EquipmentGroup = { id: string; name: string; hint: string; items: EquipmentItem[] };
@@ -51,7 +51,7 @@ export const EQUIPMENT_ITEMS: EquipmentItem[] = EQUIPMENT_GROUPS.flatMap((g) => 
 export const ITEM_BY_KEY: ReadonlyMap<string, EquipmentItem> = new Map(EQUIPMENT_ITEMS.map((i) => [i.key, i]));
 export const EQUIPMENT_KEYS = EQUIPMENT_ITEMS.map((i) => i.key);
 export const PRESETS: EquipmentPreset[] = raw.presets;
-/** Groups where at least one item has a drawing; rows there keep a picture-sized gap so names line up. */
+/** Groups where at least one item has a picture; rows there keep a picture-sized gap so names line up. */
 export const GROUPS_WITH_ART = new Set(EQUIPMENT_ITEMS.filter((i) => i.image).map((i) => i.group));
 
 export const MAX_QUANTITY = 999;

@@ -49,8 +49,9 @@ describe("equipment catalogue", () => {
     const names = EQUIPMENT_ITEMS.map((i) => i.name.toLowerCase());
     expect(new Set(names).size).toBe(names.length);
   });
-  it("has a drawing file for every item that points to one, and one for every machine", () => {
+  it("has a picture file for every item that points to one, and one for every machine", () => {
     for (const i of EQUIPMENT_ITEMS.filter((x) => x.image)) {
+      expect(i.image, i.key).toMatch(/^\/equipment\/[a-z0-9_]+\.webp$/);
       expect(existsSync(join(process.cwd(), "public", i.image!)), i.key).toBe(true);
     }
     for (const g of ["cardio", "selectorised", "plate_loaded", "cable", "racks_benches"]) {

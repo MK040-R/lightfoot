@@ -213,11 +213,11 @@ function Row({ item, have, toggle, setQty, groupLabel }: { item: EquipmentItem; 
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <input id={id} type="checkbox" className="size-5 shrink-0 cursor-pointer accent-[var(--color-brand)]" checked={on} onChange={(e) => toggle(item.key, e.target.checked)} />
         {item.image ? (
-          <button type="button" onClick={() => setZoom(true)} aria-label={`See a drawing of ${item.name}`} className={cn("shrink-0 rounded-lg border p-0.5 hover:border-brand", on ? "border-brand bg-brand-soft" : "bg-card")}>
-            <Art src={item.image} className={cn("size-10", on ? "bg-brand" : "bg-muted-foreground")} />
+          <button type="button" onClick={() => setZoom(true)} aria-label={`See a picture of ${item.name}`} className={cn("shrink-0 overflow-hidden rounded-lg border-2 bg-white hover:border-brand", on ? "border-brand" : "border-border")}>
+            <Art src={item.image} className="size-11" />
           </button>
         ) : (
-          GROUPS_WITH_ART.has(item.group) && <span className="size-11 shrink-0" aria-hidden />
+          GROUPS_WITH_ART.has(item.group) && <span className="size-12 shrink-0" aria-hidden />
         )}
         <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
           <span className={cn("block text-sm", on && "font-semibold")}>{item.name}</span>
@@ -230,7 +230,7 @@ function Row({ item, have, toggle, setQty, groupLabel }: { item: EquipmentItem; 
       {zoom && item.image && createPortal(
         <div role="dialog" aria-modal="true" aria-label={item.name} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setZoom(false)}>
           <div className="grid w-full max-w-xs gap-2 rounded-2xl bg-card p-4 text-center shadow-lg" onClick={(e) => e.stopPropagation()}>
-            <Art src={item.image} className="mx-auto size-56 bg-brand" />
+            <Art src={item.image} className="mx-auto size-64 rounded-xl bg-white" />
             <div className="font-semibold">{item.name}</div>
             {item.aliases.length > 0 && <div className="text-xs text-muted-foreground">Also called {item.aliases.join(", ")}</div>}
             <div className="mt-1 flex justify-center gap-2">
@@ -245,10 +245,10 @@ function Row({ item, have, toggle, setQty, groupLabel }: { item: EquipmentItem; 
   );
 }
 
-/** Draws a catalogue SVG in the given background colour (the files use currentColor, which an <img> can't set). */
+/** A catalogue render: a 3D picture on white, shown at a fixed square size. */
 function Art({ src, className }: { src: string; className?: string }) {
-  const mask = { maskImage: `url(${src})`, WebkitMaskImage: `url(${src})`, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat", maskPosition: "center", WebkitMaskPosition: "center" };
-  return <span className={cn("block", className)} style={mask} aria-hidden />;
+  // eslint-disable-next-line @next/next/no-img-element -- tiny static files from public/, no optimisation needed
+  return <img src={src} alt="" loading="lazy" decoding="async" width={256} height={256} className={cn("block object-contain", className)} />;
 }
 
 function Stepper({ name, unit, value, onChange }: { name: string; unit: string; value: number | null; onChange: (v: number | null) => void }) {
