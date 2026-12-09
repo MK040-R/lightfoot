@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth/context";
+import { setupProgress } from "@/lib/gym-setup/progress";
 import { DEFAULT_HOURS, readHours } from "@/lib/gym-setup/hours";
 import { ProfileForm } from "./profile-form";
 
@@ -9,21 +10,10 @@ export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const ctx = await requireStaff("owner");
-  const [gym, trainers, equipment, members] = await Promise.all([
-    ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id } }),
-    ctx.db.staff.count({ where: { role: "trainer", active: true } }),
-    ctx.db.gymEquipment.count(),
-    ctx.db.member.count(),
-  ]);
+  const [gym, setup] = await Promise.all([ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id } }), setupProgress(ctx)]);
   const hours = readHours(gym.hours);
-  const steps = [
-    { done: Boolean(hours && gym.address), label: "Gym profile and hours", href: "/gym/settings" },
-    { done: Boolean(gym.brandColor || gym.logoTone), label: "Logo and colour", href: "/gym/settings/brand" },
-    { done: trainers > 0, label: trainers ? `${trainers} trainer${trainers === 1 ? "" : "s"} added` : "Add trainers", href: "/gym/trainers" },
-    { done: equipment > 0, label: equipment ? `${equipment} equipment ${equipment === 1 ? "item" : "items"} ticked` : "Tick your equipment", href: "/gym/settings/equipment" },
-    { done: members > 0, label: members ? `${members} members in the app` : "Import your member list", href: "/gym/settings/import" },
-  ];
-  const left = steps.filter((s) => !s.done).length;
+  const steps = setup.steps.filter((s) => s.id !== "live").map((s) => ({ done: s.done, label: `${s.title}: ${s.summary}`, href: `/gym/setup/${s.id}` }));
+  const left = setup.left;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_280px] lg:items-start">
@@ -53,6 +43,7 @@ export default async function SettingsPage() {
             </li>
           ))}
         </ul>
+        <Link href="/gym/setup" className="text-sm font-semibold text-accent-blue">Open the setup guide</Link>
       </Card>
     </div>
   );
