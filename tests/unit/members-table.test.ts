@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { memberCode } from "@/lib/members/format";
-import { DEFAULT_COLUMNS, endingSoon, firstDir, matches, retestOverdue, sortRows, toCsv, type MemberRow } from "@/lib/members/table";
+import { DEFAULT_COLUMNS, defaultColumns, endingSoon, firstDir, matches, retestOverdue, sortRows, toCsv, type MemberRow } from "@/lib/members/table";
 
 const row = (p: Partial<MemberRow>): MemberRow => ({
   id: p.name ?? "x", code: "IR-0001", no: 1, name: "X", phone: "+919800000001", status: "active",
   trainerId: null, trainerName: null, joinedOn: null, plan: null, pt: false, ptLeft: null, endsOn: null, trialEndsOn: null,
-  duePaise: 0, lastVisit: null, perWeek: 0, streak: 0, lastTest: null, retestDue: null, ...p,
+  duePaise: 0, lastVisit: null, perWeek: 0, streak: 0, lastTest: null, retestDue: null, nextSession: null, workout: null, ...p,
 });
 
 describe("member IDs", () => {
@@ -64,5 +64,17 @@ describe("members table", () => {
 
   it("shows the columns asked for by default", () => {
     expect(DEFAULT_COLUMNS).toEqual(expect.arrayContaining(["code", "name", "joinedOn", "plan", "pt", "lastTest"]));
+  });
+});
+
+describe("trainer columns", () => {
+  it("trainers start with sessions and plans; owners keep their defaults", () => {
+    expect(defaultColumns(false)).toEqual(expect.arrayContaining(["nextSession", "workout"]));
+    expect(defaultColumns(false)).not.toContain("trainerName");
+    expect(defaultColumns(true)).toEqual(DEFAULT_COLUMNS);
+  });
+  it("next session sorts soonest first with unbooked last", () => {
+    const rows = [row({ name: "B", nextSession: "2026-12-11T01:30:00.000Z" }), row({ name: "C" }), row({ name: "A", nextSession: "2026-12-09T12:30:00.000Z" })];
+    expect(sortRows(rows, { key: "nextSession", dir: "asc" }).map((r) => r.name)).toEqual(["A", "B", "C"]);
   });
 });

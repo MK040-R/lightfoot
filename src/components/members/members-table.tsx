@@ -14,7 +14,7 @@ import { dateOnly, showDate } from "@/lib/members/dates";
 import { formatPhone } from "@/lib/members/format";
 import { STATUS_LABEL, STATUS_VARIANT } from "@/lib/members/options";
 import {
-  COLUMNS, DEFAULT_COLUMNS, FIXED_COLUMNS, endingSoon, firstDir, matches, retestOverdue, sortRows, toCsv,
+  COLUMNS, FIXED_COLUMNS, defaultColumns, endingSoon, firstDir, matches, retestOverdue, sortRows, toCsv,
   type ColumnKey, type MemberRow, type Sort,
 } from "@/lib/members/table";
 import { firstName, waLink } from "@/lib/members/whatsapp";
@@ -33,12 +33,12 @@ function subscribeCols(cb: () => void) {
 function readCols(): string | null {
   try { return localStorage.getItem(STORE_KEY); } catch { return null; }
 }
-function parseCols(raw: string | null): ColumnKey[] {
+function parseCols(raw: string | null, owner: boolean): ColumnKey[] {
   try {
     const saved = JSON.parse(raw ?? "null");
     if (Array.isArray(saved)) return saved.filter((k): k is ColumnKey => COLUMNS.some((c) => c.key === k));
   } catch { /* a bad value: use the defaults */ }
-  return DEFAULT_COLUMNS;
+  return defaultColumns(owner);
 }
 const DAY_MS = 86_400_000;
 
@@ -49,6 +49,15 @@ const CHIPS = [
 ] as const;
 
 const day = (d: string) => showDate(dateOnly(d));
+const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+const dayOfInstant = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+/** "Today 6:00 pm", "Tomorrow 7:00 am", "11 Dec 7:00 am". */
+function when(iso: string, today: string): string {
+  const d = new Date(iso);
+  const dd = dayOfInstant.format(d);
+  const tomorrow = new Date(Date.parse(today) + DAY_MS).toISOString().slice(0, 10);
+  return `${dd === today ? "Today" : dd === tomorrow ? "Tomorrow" : showDate(dateOnly(dd))} ${time.format(d)}`;
+}
 const ago = (d: string, today: string) => {
   const n = Math.round((Date.parse(today) - Date.parse(d)) / DAY_MS);
   return n <= 0 ? "Today" : n === 1 ? "Yesterday" : `${n} days ago`;
@@ -71,7 +80,7 @@ export function MembersTable({ rows, today, owner, showMoney, trainers, gymName,
   const [trainer, setTrainer] = useState(initial.trainer ?? "");
   const [sort, setSort] = useState<Sort>({ key: "name", dir: "asc" });
   const savedCols = useSyncExternalStore(subscribeCols, readCols, () => null);
-  const cols = useMemo(() => parseCols(savedCols), [savedCols]);
+  const cols = useMemo(() => parseCols(savedCols, owner), [savedCols, owner]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [waOpen, setWaOpen] = useState(false);
 
@@ -157,7 +166,7 @@ export function MembersTable({ rows, today, owner, showMoney, trainers, gymName,
             <option value="none">No trainer</option>
           </Select>
         )}
-        <ColumnPicker allowed={allowed} visible={visible} onChange={saveCols} />
+        <ColumnPicker defaults={defaultColumns(owner)} allowed={allowed} visible={visible} onChange={saveCols} />
         <Button variant="outline" onClick={exportCsv} disabled={!shown.length} title={pickedRows.length ? "Export the ticked members" : "Export this list as shown"}>
           <Download /> <span className="hidden sm:inline">Export</span>
         </Button>
@@ -240,6 +249,8 @@ export function MembersTable({ rows, today, owner, showMoney, trainers, gymName,
                   <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                     <Fact label="Plan"><Cell r={r} k="plan" today={today} owner={owner} /> {r.pt && <Cell r={r} k="pt" today={today} owner={owner} />}</Fact>
                     <Fact label={r.trialEndsOn && !r.endsOn ? "Trial ends" : "Ends"}><Cell r={r} k="endsOn" today={today} owner={owner} /></Fact>
+                    {r.pt && <Fact label="Next session"><Cell r={r} k="nextSession" today={today} owner={owner} /></Fact>}
+                    {!owner && <Fact label="Workout plan"><Cell r={r} k="workout" today={today} owner={owner} /></Fact>}
                     <Fact label="Last visit"><Cell r={r} k="lastVisit" today={today} owner={owner} /></Fact>
                     <Fact label="Last assessment"><Cell r={r} k="lastTest" today={today} owner={owner} /></Fact>
                     {owner && <Fact label="Trainer"><Cell r={r} k="trainerName" today={today} owner={owner} /></Fact>}
@@ -322,6 +333,10 @@ function Cell({ r, k, today, owner }: { r: MemberRow; k: ColumnKey; today: strin
       return r.streak ? <>{r.streak} wk{r.streak === 1 ? "" : "s"}</> : <Muted>None</Muted>;
     case "lastTest":
       return r.lastTest ? <>{day(r.lastTest)}</> : <span className="text-muted-foreground" title="Fills in once this member does a movement test">Not tested</span>;
+    case "nextSession":
+      return r.nextSession ? <span className={cn(r.nextSession.slice(0, 10) <= today && "font-semibold")}>{when(r.nextSession, today)}</span> : r.pt ? <span className="text-warn">Not booked</span> : <Muted>None</Muted>;
+    case "workout":
+      return r.workout ? <>{r.workout}</> : <Muted>No plan</Muted>;
     case "retestDue":
       if (!r.retestDue) return <Muted>After first test</Muted>;
       return <span className={cn(retestOverdue(r, today) && "font-semibold text-bad")}>{retestOverdue(r, today) ? "Overdue · " : ""}{day(r.retestDue)}</span>;
@@ -337,11 +352,12 @@ function csvCell(r: MemberRow, k: ColumnKey): string {
     case "endsOn": return r.endsOn ?? r.trialEndsOn ?? "";
     case "duePaise": return r.duePaise != null ? String(r.duePaise / 100) : "";
     case "trainerName": return r.trainerName ?? "";
+    case "nextSession": return r.nextSession ? `${dayOfInstant.format(new Date(r.nextSession))} ${time.format(new Date(r.nextSession))}` : "";
     default: return String(r[k] ?? "");
   }
 }
 
-function ColumnPicker({ allowed, visible, onChange }: { allowed: ColumnKey[]; visible: ColumnKey[]; onChange: (c: ColumnKey[]) => void }) {
+function ColumnPicker({ allowed, visible, onChange, defaults }: { allowed: ColumnKey[]; visible: ColumnKey[]; onChange: (c: ColumnKey[]) => void; defaults: ColumnKey[] }) {
   const ref = useRef<HTMLDetailsElement>(null);
   // Close on a click outside.
   useEffect(() => {
@@ -367,7 +383,7 @@ function ColumnPicker({ allowed, visible, onChange }: { allowed: ColumnKey[]; vi
             </label>
           );
         })}
-        <button type="button" onClick={() => onChange(DEFAULT_COLUMNS)} className="mt-1 w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold text-accent-blue hover:bg-muted">
+        <button type="button" onClick={() => onChange(defaults)} className="mt-1 w-full rounded-md px-2 py-1.5 text-left text-sm font-semibold text-accent-blue hover:bg-muted">
           Reset to default
         </button>
       </div>

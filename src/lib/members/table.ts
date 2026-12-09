@@ -27,6 +27,8 @@ export type MemberRow = {
   streak: number; // weeks in a row with enough visits
   lastTest: string | null; // last completed movement test
   retestDue: string | null;
+  nextSession: string | null; // next booked PT session, ISO instant
+  workout: string | null; // current workout plan's name
 };
 
 export const COLUMNS = [
@@ -35,8 +37,10 @@ export const COLUMNS = [
   { key: "phone", label: "Phone" },
   { key: "status", label: "Status" },
   { key: "joinedOn", label: "Joined" },
-  { key: "plan", label: "Plan" },
+  { key: "plan", label: "Membership" },
   { key: "pt", label: "PT" },
+  { key: "nextSession", label: "Next session" },
+  { key: "workout", label: "Workout plan" },
   { key: "trainerName", label: "Trainer" },
   { key: "endsOn", label: "Ends" },
   { key: "duePaise", label: "Dues" },
@@ -51,6 +55,12 @@ export type ColumnKey = (typeof COLUMNS)[number]["key"];
 
 /** Shown until the owner changes them. The rest are one tick away under Columns. */
 export const DEFAULT_COLUMNS: ColumnKey[] = ["code", "name", "status", "joinedOn", "plan", "pt", "trainerName", "endsOn", "lastVisit", "lastTest"];
+/** Trainers start with what they act on: sessions and plans, not join dates or trainer names. */
+export const TRAINER_COLUMNS: ColumnKey[] = ["code", "name", "status", "pt", "nextSession", "workout", "endsOn", "lastVisit", "lastTest"];
+
+export function defaultColumns(owner: boolean): ColumnKey[] {
+  return owner ? DEFAULT_COLUMNS : TRAINER_COLUMNS;
+}
 
 /** Columns that can't be hidden: without them a row means nothing. */
 export const FIXED_COLUMNS: ColumnKey[] = ["name"];
@@ -68,6 +78,7 @@ function sortValue(r: MemberRow, key: ColumnKey): string | number | null {
     case "name": return r.name.toLowerCase();
     case "trainerName": return r.trainerName?.toLowerCase() ?? null;
     case "plan": return r.plan?.toLowerCase() ?? null;
+    case "workout": return r.workout?.toLowerCase() ?? null;
     case "endsOn": return r.endsOn ?? r.trialEndsOn;
     default: return r[key];
   }
