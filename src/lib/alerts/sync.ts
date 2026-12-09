@@ -38,7 +38,7 @@ export async function syncGymAlerts(db: GymDb, gymId: string, now = new Date()) 
       // The condition came back (e.g. a payment was reversed): open it again.
       await db.alert.update({ where: { id: old.id }, data: { status: "open", data: a.data, dueOn: dateOnly(a.dueOn), resolvedAt: null, resolvedBy: null, raisedAt: now } });
       refreshed++;
-    } else if ((old.status === "open" || old.status === "snoozed") && JSON.stringify(old.data) !== JSON.stringify(a.data)) {
+    } else if ((old.status === "open" || old.status === "snoozed") && stable(old.data) !== stable(a.data)) {
       await db.alert.update({ where: { id: old.id }, data: { data: a.data, dueOn: dateOnly(a.dueOn) } });
       refreshed++;
     }
@@ -49,6 +49,14 @@ export async function syncGymAlerts(db: GymDb, gymId: string, now = new Date()) 
   const risk = await syncRisk(db, gymId, risks, now);
   await recordEvent(db, gymId, { type: "alerts.synced", subjectType: "gym", subjectId: gymId, data: { raised: fresh.length, refreshed, cleared: gone.length, ...risk, rulesVersion: RULES_VERSION } });
   return { raised: fresh.length, refreshed, cleared: gone.length, ...risk };
+}
+
+/** JSON with sorted keys: Postgres jsonb doesn't keep key order. */
+function stable(v: unknown): string {
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable((v as Record<string, unknown>)[k])).join(",") + "}";
+  }
+  return JSON.stringify(v ?? null);
 }
 
 /** Risk flags per (member, rule), and the active ↔ at_risk status they drive. */

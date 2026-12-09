@@ -52,7 +52,7 @@ export function OwnerDashboard({ d, range, today, now }: { d: DashboardData; ran
         <Widget
           title="Actions for today"
           sub={`${d.openAlerts} open alert${d.openAlerts === 1 ? "" : "s"}. Most urgent first: money, then people drifting away.`}
-          action={<Link href="/gym/alerts" className="text-sm font-semibold text-brand hover:underline">See all</Link>}
+          action={<Link href="/gym/alerts" className="text-sm font-semibold whitespace-nowrap text-brand hover:underline">See all</Link>}
         >
           <div className="-mx-4 -mb-4 border-t sm:-mx-6"><AlertList rows={today} now={now} showTrainer compact empty="Nothing to chase today." /></div>
         </Widget>
