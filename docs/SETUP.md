@@ -48,6 +48,8 @@ to `main` goes to production. Functions are pinned to Mumbai (`bom1`) in `vercel
   Project → Settings → Environment Variables. Production uses Lightfoot India (`fcnaleraxyczetzxpcgy`).
   Preview should point at a separate staging Supabase project; until one exists, previews share
   production data, so don't test destructive things there.
+- **Gym addresses (`<gym>.lightfoot.health`):** wildcard domain and DNS, click by click, in
+  `docs/GYM_DOMAINS.md`.
 - **Migrations:** production builds run `prisma migrate deploy` (using `DIRECT_URL`) before building.
   Preview builds never migrate.
 

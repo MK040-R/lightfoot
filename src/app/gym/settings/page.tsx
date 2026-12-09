@@ -18,6 +18,7 @@ export default async function SettingsPage() {
   const hours = readHours(gym.hours);
   const steps = [
     { done: Boolean(hours && gym.address), label: "Gym profile and hours", href: "/gym/settings" },
+    { done: Boolean(gym.brandColor || gym.logoTone), label: "Logo and colour", href: "/gym/settings/brand" },
     { done: trainers > 0, label: trainers ? `${trainers} trainer${trainers === 1 ? "" : "s"} added` : "Add trainers", href: "/gym/trainers" },
     { done: equipment > 0, label: equipment ? `${equipment} equipment types ticked` : "Tick your equipment", href: "/gym/settings/equipment" },
     { done: members > 0, label: members ? `${members} members in the app` : "Import your member list", href: "/gym/settings/import" },
@@ -40,7 +41,7 @@ export default async function SettingsPage() {
       <Card aria-label="Setup progress" className="lg:sticky lg:top-20">
         <div>
           <div className="font-semibold">Setup</div>
-          <div className="text-sm text-muted-foreground">{left ? `${left} of 4 steps left` : "All done. You're ready for the first test."}</div>
+          <div className="text-sm text-muted-foreground">{left ? `${left} of ${steps.length} steps left` : "All done. You're ready for the first test."}</div>
         </div>
         <ul className="grid gap-2">
           {steps.map((s) => (
