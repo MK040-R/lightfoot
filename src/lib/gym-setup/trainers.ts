@@ -11,7 +11,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
  * email + a starting password the owner passes on. Nothing is emailed. One Supabase Auth user
  * per email, shared if the same person works at a second gym.
  */
-type AdminAuth = Pick<ReturnType<typeof createSupabaseAdminClient>["auth"]["admin"], "createUser" | "updateUserById">;
+type AdminAuth = Pick<ReturnType<typeof createSupabaseAdminClient>["auth"]["admin"], "createUser" | "updateUserById" | "getUserById">;
 const admin = (): AdminAuth => createSupabaseAdminClient().auth.admin;
 
 export const STAFF_PASSWORD_MIN = 8;
@@ -93,10 +93,33 @@ export async function updateTrainerProfile(ctx: Ctx, staffId: string, input: unk
   return { ok: true };
 }
 
-export async function resetTrainerPassword(ctx: Ctx, staffId: string, password: string, auth: AdminAuth = admin()): Promise<Result> {
+/** Does this trainer have a working sign-in? Rows added by hand or by SQL can lack one. */
+export async function trainerHasLogin(userId: string, auth: AdminAuth = admin()): Promise<boolean> {
+  const { data, error } = await auth.getUserById(userId);
+  if (error && !/not.?found/i.test(error.message)) throw new TrainerError(error.message);
+  return Boolean(data?.user);
+}
+
+/**
+ * Reset a trainer's password, or give them a login if they have none yet. A new login reuses the
+ * id the staff row already points at, so nothing else needs relinking.
+ */
+export async function resetTrainerPassword(ctx: Ctx, staffId: string, password: string, auth: AdminAuth = admin()): Promise<Result<{ created: boolean }>> {
   mustManage(ctx);
   const s = await getTrainer(ctx, staffId);
   if (password.length < STAFF_PASSWORD_MIN) return { ok: false, errors: { password: [`At least ${STAFF_PASSWORD_MIN} characters`] } };
+  if (password.length > 72) return { ok: false, errors: { password: ["At most 72 characters"] } };
+  if (!(await trainerHasLogin(s.userId, auth))) {
+    const user = await prisma.user.findUnique({ where: { id: s.userId } });
+    if (!user?.email) return { ok: false, error: "This trainer has no email on file, so a login can't be made." };
+    const { error } = await auth.createUser({ id: s.userId, email: user.email, password, email_confirm: true, user_metadata: { name: s.name, kind: "staff" } });
+    if (error) {
+      const taken = /already|registered|exists/i.test(error.message);
+      return { ok: false, error: taken ? "This email already has a different Lightfoot login. Contact support." : error.message };
+    }
+    await recordEvent(ctx.db, ctx.actor.gymId, { type: "staff.login_created", subjectType: "staff", subjectId: staffId, actorId: ctx.actor.userId });
+    return { ok: true, created: true };
+  }
   // A login shared with another gym is that person's own: only reset it if they work only here.
   const elsewhere = await prisma.staff.count({ where: { userId: s.userId, gymId: { not: ctx.actor.gymId } } });
   const asMember = await prisma.member.count({ where: { userId: s.userId } });
@@ -104,7 +127,7 @@ export async function resetTrainerPassword(ctx: Ctx, staffId: string, password: 
   const { error } = await auth.updateUserById(s.userId, { password });
   if (error) return { ok: false, error: error.message };
   await recordEvent(ctx.db, ctx.actor.gymId, { type: "staff.password_reset", subjectType: "staff", subjectId: staffId, actorId: ctx.actor.userId });
-  return { ok: true };
+  return { ok: true, created: false };
 }
 
 /** Turn a trainer off (can't sign in to this gym) or back on. Their members stay assigned. */
