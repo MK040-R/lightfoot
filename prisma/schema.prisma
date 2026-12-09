@@ -503,7 +503,8 @@ model Exercise {
 
 model GymEquipment {
   gymId        String @map("gym_id") @db.Uuid
-  equipmentKey String @map("equipment_key")
+  equipmentKey String @map("equipment_key") // item key from src/data/equipment-catalogue.json
+  quantity     Int? // how many the gym has; null = ticked without a count
 
   gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
 

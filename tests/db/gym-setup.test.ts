@@ -45,13 +45,16 @@ describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
     expect(!halfLocation.ok && Object.keys(halfLocation.errors)).toEqual(["latitude"]);
   });
 
-  it("replaces equipment and refuses unknown keys", async () => {
+  it("replaces equipment with counts and refuses unknown keys", async () => {
     const { saveEquipment } = await import("@/lib/gym-setup/equipment-save");
-    expect(await saveEquipment(ctx(owner()), ["dumbbell", "bench"])).toEqual({ added: ["dumbbell", "bench"], removed: [] });
-    expect(await saveEquipment(ctx(owner()), ["dumbbell", "rack"])).toEqual({ added: ["rack"], removed: ["bench"] });
-    const rows = await prisma.gymEquipment.findMany({ where: { gymId: G.gym.id } });
-    expect(rows.map((r) => r.equipmentKey).sort()).toEqual(["dumbbell", "rack"]);
-    await expect(saveEquipment(ctx(owner()), ["laser"])).rejects.toThrow(/Unknown/);
+    const q = (key: string, quantity: number | null = null) => ({ key, quantity });
+    expect(await saveEquipment(ctx(owner()), [q("dumbbell", 20), q("bench")])).toEqual({ added: ["dumbbell", "bench"], removed: [], recounted: [] });
+    expect(await saveEquipment(ctx(owner()), [q("dumbbell", 24), q("rack"), q("wall", 3)])).toEqual({ added: ["rack", "wall"], removed: ["bench"], recounted: ["dumbbell"] });
+    const rows = await prisma.gymEquipment.findMany({ where: { gymId: G.gym.id }, orderBy: { equipmentKey: "asc" } });
+    // wall space is not countable, so its count is dropped
+    expect(rows.map((r) => [r.equipmentKey, r.quantity])).toEqual([["dumbbell", 24], ["rack", null], ["wall", null]]);
+    await expect(saveEquipment(ctx(owner()), [q("laser")])).rejects.toThrow(/Unknown/);
+    await expect(saveEquipment(ctx(owner()), [q("treadmill", 0)])).rejects.toThrow(/1 to 999/);
     await expect(saveEquipment(ctx(trainer()), [])).rejects.toThrow(/owner/);
     expect(await prisma.gymEquipment.count({ where: { gymId: Other.gym.id } })).toBe(0);
   });
