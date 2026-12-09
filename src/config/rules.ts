@@ -3,7 +3,7 @@
  * RULES_VERSION next to it. Bump the version whenever a value changes.
  * Values marked PLACEHOLDER wait for the biomechanist.
  */
-export const RULES_VERSION = "2026-12-08.3";
+export const RULES_VERSION = "2026-12-08.4";
 
 export const RULES = {
   retest: {
@@ -18,6 +18,14 @@ export const RULES = {
   atRisk: {
     noVisitDays: 7,
     endingWithinDays: 7,
+  },
+  // Alerts inbox (src/lib/alerts). At-risk and renewal-due use atRisk above; these add the rest.
+  alerts: {
+    renewalOverdueForDays: 30, // chase an unrenewed membership this long after its end date, then win-back takes over
+    trialEndingWithinDays: 2, // only for trials with no "trial ends" follow-up; ended trials alert for trialEndedForDays
+    trialEndedForDays: 7,
+    snoozeDays: [1, 3, 7],
+    syncEveryMinutes: 15, // screens re-run the rules if the last run is older than this; a cron runs them at 02:00
   },
   pain: {
     removeExercisesAtScore: 7, // PLACEHOLDER until the biomechanist signs it
