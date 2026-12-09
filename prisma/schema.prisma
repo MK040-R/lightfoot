@@ -59,6 +59,7 @@ model Gym {
   rewards        Reward[]
   redemptions    Redemption[]
   riskFlags      RiskFlag[]
+  alerts         Alert[]
   messages       Message[]
   templates      MessageTemplate[]
   creditLedger   CreditEntry[]
@@ -170,6 +171,7 @@ model Member {
   pointsLedger   PointsEntry[]
   redemptions    Redemption[]
   riskFlags      RiskFlag[]
+  alerts         Alert[]
   messages       Message[]
   notes          MemberNote[]
 
@@ -683,6 +685,35 @@ model RiskFlag {
   @@map("risk_flags")
 }
 
+/// One thing a trainer or the owner should act on (src/lib/alerts). Raised and cleared by the
+/// alerts sync from the rules in config/rules.ts; staff mark it done, snooze or dismiss it.
+/// `key` dedupes: the same condition never raises twice (e.g. "renewal_due:<subscription id>").
+model Alert {
+  id           String    @id @default(uuid()) @db.Uuid
+  gymId        String    @map("gym_id") @db.Uuid
+  memberId     String    @map("member_id") @db.Uuid
+  kind         String // at_risk_no_visit, renewal_due, renewal_overdue, dues, trial_ending, follow_up_due
+  key          String
+  status       String    @default("open") // open, snoozed, done, dismissed, cleared
+  dueOn        DateTime  @map("due_on") @db.Date
+  data         Json      @default("{}")
+  rulesVersion String    @map("rules_version")
+  raisedAt     DateTime  @default(now()) @map("raised_at") @db.Timestamptz
+  snoozedUntil DateTime? @map("snoozed_until") @db.Timestamptz
+  contactedAt  DateTime? @map("contacted_at") @db.Timestamptz // last one-tap WhatsApp from this alert
+  resolvedAt   DateTime? @map("resolved_at") @db.Timestamptz
+  resolvedBy   String?   @map("resolved_by") @db.Uuid // null when the sync cleared it
+
+  gym      Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member   Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([gymId, key])
+  @@index([gymId, status])
+  @@index([memberId])
+  @@map("alerts")
+}
+
 // ───────────────────────── Messaging ─────────────────────────
 
 enum MessageDirection {
@@ -700,10 +731,13 @@ model Message {
   status      String           @default("queued") // queued, sent, delivered, read, failed, one_tap
   costPaise   Int              @default(0) @map("cost_paise")
   sentAt      DateTime?        @map("sent_at") @db.Timestamptz
+  sentBy      String?          @map("sent_by") @db.Uuid // staff user who tapped send (one-tap links)
+  alertId     String?          @map("alert_id") @db.Uuid // the alert it was sent from, if any
   createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
 
   gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
   member Member? @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  alert  Alert?  @relation(fields: [alertId], references: [id], onDelete: SetNull)
 
   @@index([gymId, status])
   @@map("messages")

@@ -140,3 +140,20 @@ their own photo, date of birth, gender and emergency contact in Me. Staff notes 
 - **Photos** go to the private Supabase Storage bucket `member-photos` (created by the app on first upload,
   600 KB limit), under `<gym-id>/<member-id>/`. The phone shrinks them to 512 px first. Shown through
   one-hour signed links. Needs `SUPABASE_SECRET_KEY`; without it the profile shows initials.
+
+## Alerts, dashboard and one-tap WhatsApp
+
+- **Rules** are in `src/lib/alerts/rules.ts` (pure, unit-tested) with their numbers in `RULES.atRisk` and
+  `RULES.alerts` (`src/config/rules.ts`). Kinds: payment due, renewal overdue, not visiting, renewal due,
+  trial ending, follow-up due.
+- **Data the rules read** comes only through `src/lib/alerts/sources.ts` (visits, subscriptions with price and
+  payments, follow-ups). When attendance or payments change shape, change that file.
+- **When they run:** nightly at 02:00 India time (Vercel Cron → `/api/cron/alerts`), and whenever the
+  dashboard, My day or Alerts opens and the last run is over 15 minutes old. Each run raises new alerts,
+  clears ones whose reason went away, keeps the at-risk flags, and moves members between Member and At risk.
+- **One-tap WhatsApp** goes through `/gym/alerts/<id>/whatsapp`, which logs the tap in `messages`
+  (who, when, which alert) and opens WhatsApp with the text filled in. No WhatsApp API yet.
+- **Cron secret (once, in Vercel):** Project → Settings → Environment Variables → Add New. Key `CRON_SECRET`,
+  value: any long random string (for example from a password manager), Environments: tick Production only →
+  Save, then Deployments → latest production deployment → ⋯ → Redeploy. Without it the nightly run is
+  refused, and alerts only refresh when someone opens the app.

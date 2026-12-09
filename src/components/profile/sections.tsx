@@ -174,7 +174,7 @@ export function MovementCard({ movement, today }: Pick<Sections, "movement" | "t
 
 const RULE_TEXT: Record<string, string> = {
   no_visit: "No visit in 7 days",
-  ending_soon: "Membership ends within 7 days, not renewed",
+  ending: "Membership or trial ends within 7 days, not renewed",
 };
 
 /** Open risk flags. The nightly check that raises them arrives with the alerts update. */
@@ -186,7 +186,7 @@ export function RiskCard({ riskFlags }: Pick<Sections, "riskFlags">) {
         <ul className="grid gap-1 text-sm">
           {riskFlags.map((r) => <li key={r.id}>{RULE_TEXT[r.rule] ?? r.rule} <span className="text-muted-foreground">· since {showDate(r.raisedOn)}</span></li>)}
         </ul>
-      ) : <p className="text-sm text-muted-foreground">No risk flags. The nightly at-risk check (no visit in 7 days, or membership ending and not renewed) arrives with the alerts update.</p>}
+      ) : <p className="text-sm text-muted-foreground">No risk flags. The at-risk check (no visit in 7 days, or membership ending and not renewed) runs automatically.</p>}
     </Card>
   );
 }
