@@ -64,6 +64,7 @@ model Gym {
   templates      MessageTemplate[]
   creditLedger   CreditEntry[]
   events         Event[]
+  paymentAccount PaymentAccount?
   memberNotes    MemberNote[]
 
   @@map("gyms")
@@ -101,11 +102,12 @@ model Staff {
   ptPricePaise Int?      @map("pt_price_paise")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
-  gym          Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  user         User          @relation(fields: [userId], references: [id])
-  members      Member[]
-  testSessions TestSession[]
-  slots        TrainerSlot[]
+  gym             Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id])
+  members         Member[]
+  testSessions    TestSession[]
+  slots           TrainerSlot[]
+  ptSubscriptions Subscription[]
 
   @@unique([gymId, userId])
   @@index([userId])
@@ -344,12 +346,15 @@ model RetestRequest {
 // ───────────────────────── Selling ─────────────────────────
 
 model MembershipPlan {
-  id           String  @id @default(uuid()) @db.Uuid
-  gymId        String  @map("gym_id") @db.Uuid
-  name         String
-  durationDays Int     @map("duration_days")
-  pricePaise   Int     @map("price_paise")
-  active       Boolean @default(true)
+  id            String   @id @default(uuid()) @db.Uuid
+  gymId         String   @map("gym_id") @db.Uuid
+  name          String
+  durationDays  Int      @map("duration_days")
+  pricePaise    Int      @map("price_paise")
+  description   String?
+  maxFreezeDays Int?     @map("max_freeze_days") // freeze days allowed per membership; null = no limit
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   gym           Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
   subscriptions Subscription[]
@@ -358,13 +363,15 @@ model MembershipPlan {
 }
 
 model PtPackage {
-  id         String  @id @default(uuid()) @db.Uuid
-  gymId      String  @map("gym_id") @db.Uuid
-  name       String
-  sessions   Int
-  validDays  Int     @map("valid_days")
-  pricePaise Int     @map("price_paise")
-  active     Boolean @default(true)
+  id          String   @id @default(uuid()) @db.Uuid
+  gymId       String   @map("gym_id") @db.Uuid
+  name        String
+  sessions    Int
+  validDays   Int      @map("valid_days")
+  pricePaise  Int      @map("price_paise")
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   gym           Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
   subscriptions Subscription[]
@@ -376,48 +383,92 @@ enum SubscriptionStatus {
   active
   ended
   cancelled
-  paused
+  paused // frozen
 }
 
+/// A membership (planId) or a PT package (packageId) a member bought. Imported rows may have neither.
+/// Dues = pricePaise minus the member's paid payments against it (src/lib/memberships/state.ts).
 model Subscription {
   id            String             @id @default(uuid()) @db.Uuid
   gymId         String             @map("gym_id") @db.Uuid
   memberId      String             @map("member_id") @db.Uuid
   planId        String?            @map("plan_id") @db.Uuid
   packageId     String?            @map("package_id") @db.Uuid
+  trainerId     String?            @map("trainer_id") @db.Uuid // PT packages: the trainer who runs the sessions
   startsOn      DateTime           @map("starts_on") @db.Date
-  endsOn        DateTime           @map("ends_on") @db.Date
+  endsOn        DateTime           @map("ends_on") @db.Date // moves later when frozen
   sessionsTotal Int?               @map("sessions_total")
   sessionsUsed  Int                @default(0) @map("sessions_used")
   status        SubscriptionStatus @default(active)
+  pricePaise    Int                @default(0) @map("price_paise") // agreed price after any discount; 0 for imported rows
+  frozenFrom    DateTime?          @map("frozen_from") @db.Date // current or last freeze
+  frozenUntil   DateTime?          @map("frozen_until") @db.Date
+  frozenDays    Int                @default(0) @map("frozen_days") // all freezes on this subscription, in days
+  renewalOf     String?            @map("renewal_of") @db.Uuid // the subscription this one renews
+  note          String?
+  createdBy     String?            @map("created_by") @db.Uuid
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
   gym      Gym             @relation(fields: [gymId], references: [id], onDelete: Cascade)
   member   Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
   plan     MembershipPlan? @relation(fields: [planId], references: [id])
   package  PtPackage?      @relation(fields: [packageId], references: [id])
+  trainer  Staff?          @relation(fields: [trainerId], references: [id], onDelete: SetNull)
   payments Payment[]
 
   @@index([gymId, endsOn])
+  @@index([memberId])
   @@map("subscriptions")
 }
 
+/// One payment. Manual ones (cash, UPI, card, bank) are recorded by staff as paid. A member's
+/// "I've paid" on the gym's UPI QR is pending until staff confirm it. A payment provider
+/// (wave 4, e.g. Razorpay Route) writes provider + providerRef and moves it to paid from its webhook.
 model Payment {
-  id             String   @id @default(uuid()) @db.Uuid
-  gymId          String   @map("gym_id") @db.Uuid
-  memberId       String   @map("member_id") @db.Uuid
-  subscriptionId String?  @map("subscription_id") @db.Uuid
-  amountPaise    Int      @map("amount_paise")
-  method         String // cash, upi, card, link
-  reference      String?
-  recordedBy     String?  @map("recorded_by") @db.Uuid
-  paidAt         DateTime @map("paid_at") @db.Timestamptz
+  id             String    @id @default(uuid()) @db.Uuid
+  gymId          String    @map("gym_id") @db.Uuid
+  memberId       String    @map("member_id") @db.Uuid
+  subscriptionId String?   @map("subscription_id") @db.Uuid
+  amountPaise    Int       @map("amount_paise")
+  method         String // cash, upi, card, bank, link
+  reference      String? // UPI ref / UTR, card slip, cheque number
+  status         String    @default("paid") // pending, paid, failed, void
+  provider       String    @default("manual") // manual, razorpay
+  providerRef    String?   @unique @map("provider_ref") // provider's payment id
+  source         String    @default("staff") // staff, member, provider
+  note           String?
+  recordedBy     String?   @map("recorded_by") @db.Uuid
+  paidAt         DateTime  @map("paid_at") @db.Timestamptz
+  voidedAt       DateTime? @map("voided_at") @db.Timestamptz
+  voidedBy       String?   @map("voided_by") @db.Uuid
+  voidReason     String?   @map("void_reason")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   gym          Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
   member       Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
   subscription Subscription? @relation(fields: [subscriptionId], references: [id])
 
   @@index([gymId, paidAt])
+  @@index([gymId, status])
   @@map("payments")
+}
+
+/// How a gym collects money. Today: its own UPI ID, shown to members as a QR with the amount
+/// filled in. Later: a provider account (Razorpay Route linked account) so members pay online
+/// and money settles to the gym's bank. One row per gym.
+model PaymentAccount {
+  id              String   @id @default(uuid()) @db.Uuid
+  gymId           String   @unique @map("gym_id") @db.Uuid
+  upiId           String?  @map("upi_id") // e.g. ironrepublic@okhdfcbank
+  upiName         String?  @map("upi_name") // payee name shown in the UPI app
+  provider        String   @default("none") // none, razorpay
+  providerAccount String?  @map("provider_account") // e.g. Razorpay linked account id acc_...
+  providerStatus  String?  @map("provider_status") // created, activated, suspended...
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@map("payment_accounts")
 }
 
 model Offer {

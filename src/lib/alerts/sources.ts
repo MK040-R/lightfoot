@@ -12,8 +12,9 @@ import type { GymSnap, MemberSnap, SubscriptionSnap } from "./rules";
  *   subscriptions()  memberships and PT packages, with price and amount paid so far             (memberships, payments)
  *   followUps()      open follow-ups, and whether a trial already has its "trial ends" follow-up (leads)
  *
- * Dues = the plan's or package's list price minus payments recorded against the subscription.
- * If the payments stream adds discounts or a price agreed at sale, use it in subscriptions().
+ * Dues = the price agreed at sale (after any discount) minus paid payments against the subscription.
+ * Pending (member says they paid), rejected and undone payments don't count. Cancelled sales are left out.
+ * Imported memberships have no price (0), so they never show dues.
  */
 
 export async function lastVisits(db: GymDb) {
@@ -31,15 +32,15 @@ export async function subscriptions(db: GymDb, now: Date): Promise<Map<string, S
   // Old, finished subscriptions don't matter once past the overdue window; a year covers it.
   const since = dateOnly(addDays(indiaDay(now), -365));
   const rows = await db.subscription.findMany({
-    where: { endsOn: { gte: since } },
+    where: { endsOn: { gte: since }, status: { not: "cancelled" } },
     select: {
-      id: true, memberId: true, startsOn: true, endsOn: true, status: true, planId: true, packageId: true,
+      id: true, memberId: true, startsOn: true, endsOn: true, status: true, planId: true, packageId: true, pricePaise: true,
       plan: { select: { name: true, pricePaise: true } },
       package: { select: { name: true, pricePaise: true } },
     },
   });
   const paid = rows.length
-    ? await db.payment.groupBy({ by: ["subscriptionId"], where: { subscriptionId: { in: rows.map((r) => r.id) } }, _sum: { amountPaise: true } })
+    ? await db.payment.groupBy({ by: ["subscriptionId"], where: { subscriptionId: { in: rows.map((r) => r.id) }, status: "paid" }, _sum: { amountPaise: true } })
     : [];
   const paidBy = new Map(paid.map((p) => [p.subscriptionId, p._sum.amountPaise ?? 0]));
   const out = new Map<string, SubscriptionSnap[]>();
@@ -51,7 +52,7 @@ export async function subscriptions(db: GymDb, now: Date): Promise<Map<string, S
       startsOn: r.startsOn,
       endsOn: r.endsOn,
       status: r.status,
-      pricePaise: r.plan?.pricePaise ?? r.package?.pricePaise ?? null,
+      pricePaise: r.pricePaise > 0 ? r.pricePaise : null,
       paidPaise: paidBy.get(r.id) ?? 0,
     };
     out.set(r.memberId, [...(out.get(r.memberId) ?? []), item]);

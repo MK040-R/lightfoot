@@ -40,6 +40,11 @@ const PERMISSIONS = {
   "sales.view": ["owner"],
   "dashboard.view": ["owner"],
   "tests.run": ["owner", "trainer"],
+  "sales.setup": ["owner"], // membership plans, PT packages, the gym's UPI ID
+  "sales.sell": ["owner", "trainer"], // join, renew, add PT, record a payment (trainers: their members only)
+  "sales.correct": ["owner"], // void a payment, cancel a membership
+  "memberships.freeze": ["owner"],
+  "pt.markSession": ["owner", "trainer"],
   "attendance.mark": ["owner", "trainer"],
   "member.notes": ["owner", "trainer"],
 } as const satisfies Record<string, readonly Role[]>;

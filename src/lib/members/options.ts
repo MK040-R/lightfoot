@@ -1,4 +1,8 @@
 import { dateOnly, isDay, showDate } from "./dates";
+import { rupees } from "@/lib/memberships/money";
+import { METHOD_LABEL } from "@/lib/payments/collect";
+
+const money = (v: unknown) => rupees(Number(v) || 0);
 
 /** Fixed choices for leads. Stored as the label text, so old rows stay readable if a choice is renamed. */
 export const LEAD_SOURCES = ["Walk-in", "Phone call", "Instagram", "WhatsApp", "Referral", "Google", "Other"] as const;
@@ -55,7 +59,21 @@ export function eventText(type: string, data: EventData): string | null {
     case "member.trial_moved": return `Trial moved to ${day("from")} to ${day("to")}`;
     case "member.lead_closed": return `Lead closed: ${d.reason}`;
     case "member.lead_reopened": return "Lead reopened";
-    case "member.joined": return "Marked as a member";
+    case "member.joined": return "Joined";
+    case "member.status_changed": return `Now ${STATUS_LABEL[String(d.to)]?.toLowerCase() ?? d.to}`;
+    case "membership.sold": return `Bought ${d.plan}, ${day("from")} to ${day("to")}`;
+    case "membership.renewed": return `Renewed: ${d.plan}, ${day("from")} to ${day("to")}`;
+    case "pt.sold": return `Bought PT: ${d.package} with ${d.trainer}`;
+    case "pt.session_done": return `PT session done (${d.used} of ${d.total})`;
+    case "pt.session_undone": return `PT session undone (${d.used} of ${d.total})`;
+    case "payment.recorded": return `Paid ${money(d.amountPaise)}${d.method ? ` (${METHOD_LABEL[String(d.method)] ?? d.method})` : ""}${Number(d.duePaise) > 0 ? `, ${money(d.duePaise)} still due` : ""}`;
+    case "payment.reported": return `Says they paid ${money(d.amountPaise)} by UPI (ref ${d.reference})`;
+    case "payment.confirmed": return `UPI payment of ${money(d.amountPaise)} confirmed`;
+    case "payment.rejected": return `UPI payment of ${money(d.amountPaise)} not received`;
+    case "payment.voided": return `Payment of ${money(d.amountPaise)} undone: ${d.reason}`;
+    case "subscription.cancelled": return `${d.what} cancelled: ${d.reason}`;
+    case "membership.frozen": return `Frozen ${day("from")} to ${day("to")}; now ends ${day("newEnd")}`;
+    case "membership.unfrozen": return `Unfrozen; now ends ${day("newEnd")}`;
     case "member.trainer_changed": return d.toName ? `Assigned to ${d.toName}` : "Trainer removed";
     case "member.details_changed": return `Details changed (${String(d.fields ?? "").replace(/,/g, ", ")})`;
     case "member.login_created": return "Login created";

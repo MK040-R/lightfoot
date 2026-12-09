@@ -111,6 +111,35 @@ already in the gym are skipped, so re-running a file is safe. Dates are read day
 - **Installable:** `src/app/manifest.ts`, `public/sw.js` (offline page only; pages are never served
   from cache), icons in `public/icons` (stand-in footprint icon until there's a logo).
 
+## Memberships and payments (Sales)
+
+- **Plans and PT packages** are set by the owner in Sales → Plans and prices. A price change applies
+  to new sales only. "Take off sale" hides a plan from the join screen; members who bought it keep it.
+- **Join and pay** (`/gym/members/<id>/sell`, owner or the member's trainer) replaces "Mark as joined".
+  It sells a membership, a PT package or both (`sell()` in `src/lib/memberships/service.ts`), with an
+  optional discount and any amount paid now; the rest shows as dues. A lead becomes a member, its open
+  lead and trial follow-ups are cleared. The same screen renews (starts the day after the latest
+  membership ends) and adds PT.
+- **Dues** are worked out, never stored: a subscription's agreed price minus its *paid* payments
+  (`src/lib/memberships/state.ts`). One payment covering several things is stored as one row per
+  subscription with the same time, method and reference; screens show it as one, and undo, confirm and
+  reject act on the whole group.
+- **Freeze** (owner): pushes the end date (and any renewal already bought) later by the frozen days,
+  within the plan's freeze allowance. Unfreezing early gives the unused days back.
+- **PT sessions:** owner or trainer taps "Session done" on the member's profile; "Undo" takes one back.
+- **Collecting money today:** the owner enters the gym's UPI ID in Sales → Collecting money. Members who
+  owe money see the gym's UPI QR with the amount filled in (`/me/pay`), pay in any UPI app and send the
+  UTR; staff confirm it once it shows in the gym's account. Money goes straight to the gym; we never
+  hold it. Cash, card and bank transfer are recorded by staff.
+- **Online payments later:** `collectFor()` in `src/lib/payments/collect.ts` decides how a member pays;
+  screens render what it returns. A provider (Razorpay Route with a linked account per gym) adds a
+  `checkout` branch there, a webhook that marks `payments.status = paid` with `provider_ref`, and fills
+  `payment_accounts.provider*`. No screen changes.
+- **Nightly:** `/api/cron/memberships` runs at 01:45 India time (`vercel.json`): memberships past their
+  end become ended, members with nothing current become lapsed, freezes start and stop. It needs
+  `CRON_SECRET` in Vercel (Settings → Environment Variables, any long random string); Vercel Cron sends
+  it automatically. `refreshMemberships()` is safe to run twice.
+
 ## Attendance (check-in) and points
 
 - **Gym QR:** owner prints the posters from Members → Check-ins → Check-in QR poster (`/print/qr-posters`):

@@ -94,32 +94,6 @@ export function HealthCard({ intake, consents }: Pick<Sections, "intake" | "cons
   );
 }
 
-/**
- * Membership summary. Read-only stand-in until the memberships and payments update lands, which
- * replaces this card (plans, PT packages, payments, renewals).
- */
-export function MembershipCard({ subscription, today, self }: Pick<Sections, "subscription" | "today"> & { self?: boolean }) {
-  const s = subscription;
-  const ends = s ? dayOf(s.endsOn) : null;
-  const daysLeft = ends ? Math.round((Date.parse(ends) - Date.parse(today)) / 86_400_000) : null;
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Membership</CardTitle>
-        {!self && <CardDescription>Plans, payments and renewals arrive with the payments update.</CardDescription>}
-      </CardHeader>
-      {s ? (
-        <dl className="grid gap-2">
-          <Row k="Plan" v={s.plan?.name ?? s.package?.name ?? "Imported (no plan)"} />
-          <Row k="Started" v={showDate(s.startsOn)} />
-          <Row k="Ends" v={<>{showDate(s.endsOn)}{daysLeft !== null && <span className={daysLeft < 0 ? "text-bad" : daysLeft <= 7 ? "text-warn" : "text-muted-foreground"}> ({daysLeft < 0 ? `ended ${-daysLeft} days ago` : daysLeft === 0 ? "today" : `${daysLeft} days left`})</span>}</>} />
-          {s.sessionsTotal != null && <Row k="PT sessions" v={`${s.sessionsUsed} of ${s.sessionsTotal} used`} />}
-        </dl>
-      ) : <p className="text-sm text-muted-foreground">{self ? "Your gym hasn't added your membership in the app yet." : "No membership recorded."}</p>}
-    </Card>
-  );
-}
-
 const METHOD = { app: "App", trainer: "Marked by staff" } as const;
 
 export function AttendanceCard({ memberId, attendance, canMark, staffNames }: {

@@ -28,3 +28,12 @@ test("the staff tab can be opened directly", async ({ page }) => {
   await page.goto("/login?as=staff");
   await expect(page.getByRole("tab", { name: "Gym staff" })).toHaveAttribute("aria-selected", "true");
 });
+
+test("sales pages and the member pay page need a sign-in; the memberships cron needs its secret", async ({ page, request }) => {
+  await page.goto("/gym/sales");
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/me/pay");
+  await expect(page).toHaveURL(/\/login\?as=member$/);
+  expect((await request.get("/api/cron/memberships")).status()).toBe(401);
+  expect((await request.get("/api/cron/memberships", { headers: { authorization: "Bearer wrong" } })).status()).toBe(401);
+});

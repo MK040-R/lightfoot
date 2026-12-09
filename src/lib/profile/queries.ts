@@ -22,14 +22,9 @@ export async function profileSections(ctx: Ctx, memberId: string, now = new Date
   });
   if (!m) return null;
   const today = indiaDay(now);
-  const [intake, consents, subscription, attendance, lastTest, riskFlags, photo] = await Promise.all([
+  const [intake, consents, attendance, lastTest, riskFlags, photo] = await Promise.all([
     latestIntake(ctx, memberId),
     ctx.db.consent.findMany({ where: { memberId }, orderBy: { givenAt: "desc" }, select: { id: true, kind: true, granted: true, wordingVersion: true, givenVia: true, givenAt: true } }),
-    ctx.db.subscription.findFirst({
-      where: { memberId },
-      orderBy: { endsOn: "desc" },
-      select: { id: true, startsOn: true, endsOn: true, status: true, sessionsTotal: true, sessionsUsed: true, plan: { select: { name: true } }, package: { select: { name: true } } },
-    }),
     memberAttendance(ctx, memberId, now),
     ctx.db.testSession.findFirst({ where: { memberId, status: "completed" }, orderBy: { completedAt: "desc" }, select: { completedAt: true, kind: true } }),
     ctx.db.riskFlag.findMany({ where: { memberId, clearedOn: null }, orderBy: { raisedOn: "desc" }, select: { id: true, rule: true, raisedOn: true } }),
@@ -48,7 +43,6 @@ export async function profileSections(ctx: Ctx, memberId: string, now = new Date
     },
     intake,
     consents: latestConsent,
-    subscription,
     attendance,
     movement: {
       lastTestDay,

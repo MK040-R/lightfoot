@@ -13,7 +13,7 @@ import { Avatar } from "@/components/profile/avatar";
 import { IdentityForm } from "@/components/profile/identity-form";
 import { PhotoForm } from "@/components/profile/photo-form";
 import { AttendanceTiles } from "@/components/attendance/summary";
-import { MembershipCard } from "@/components/profile/sections";
+import { MyMembershipCard } from "@/components/sales/member-card";
 import { profileSections } from "@/lib/profile/queries";
 import { saveMyIdentityAction, setMyPhotoAction } from "./identity-actions";
 
@@ -75,7 +75,7 @@ export default async function ProfilePage() {
           </Card>
         )}
 
-        <MembershipCard subscription={sec.subscription} today={sec.today} self />
+        <MyMembershipCard ctx={ctx} />
 
         <Card>
           <div className="flex items-center justify-between">

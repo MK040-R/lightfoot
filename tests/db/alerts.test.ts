@@ -32,7 +32,7 @@ describe.skipIf(!hasDb)("alerts engine and inbox", () => {
       { gymId: A.gym.id, memberId: A.m1.id, at: at("2026-12-10"), day: day("2026-12-10"), method: "app" },
       { gymId: A.gym.id, memberId: A.m2.id, at: at("2026-12-19"), day: day("2026-12-19"), method: "app" },
     ] });
-    const s = await prisma.subscription.create({ data: { gymId: A.gym.id, memberId: A.m1.id, planId: plan.id, startsOn: day("2026-11-25"), endsOn: day("2026-12-24") } });
+    const s = await prisma.subscription.create({ data: { gymId: A.gym.id, memberId: A.m1.id, planId: plan.id, startsOn: day("2026-11-25"), endsOn: day("2026-12-24"), pricePaise: plan.pricePaise } });
     await prisma.payment.create({ data: { gymId: A.gym.id, memberId: A.m1.id, subscriptionId: s.id, amountPaise: 50000, method: "cash", paidAt: at("2026-11-25") } });
     // Gym B: a member who would alert, to prove gyms stay apart.
     await prisma.visit.create({ data: { gymId: B.gym.id, memberId: B.m1.id, at: at("2026-11-01"), day: day("2026-11-01"), method: "app" } });
@@ -105,7 +105,7 @@ describe.skipIf(!hasDb)("alerts engine and inbox", () => {
   it("alerts clear themselves when the reason goes away, and the member goes back to active", async () => {
     const s = await prisma.subscription.findFirstOrThrow({ where: { memberId: A.m1.id } });
     await prisma.payment.create({ data: { gymId: A.gym.id, memberId: A.m1.id, subscriptionId: s.id, amountPaise: 100000, method: "upi", paidAt: NOW } });
-    await prisma.subscription.create({ data: { gymId: A.gym.id, memberId: A.m1.id, planId: s.planId, startsOn: day("2026-12-25"), endsOn: day("2027-01-24") } });
+    await prisma.subscription.create({ data: { gymId: A.gym.id, memberId: A.m1.id, planId: s.planId, startsOn: day("2026-12-25"), endsOn: day("2027-01-24"), pricePaise: 150000 } });
     await prisma.visit.create({ data: { gymId: A.gym.id, memberId: A.m1.id, at: NOW, day: day("2026-12-20"), method: "app" } });
     const later = new Date(NOW.getTime() + 2 * 3600_000);
     const r = await sync(A, later);

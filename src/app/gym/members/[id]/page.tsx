@@ -9,7 +9,7 @@ import { FollowUpList } from "@/components/members/follow-up-list";
 import {
   AddFollowUpForm, AssignTrainerForm, BookTrialForm, CloseLeadForm, DetailsForm, ResetPasswordForm,
 } from "@/components/members/profile-forms";
-import { markJoinedAction, reopenLeadAction } from "@/app/gym/members/actions";
+import { reopenLeadAction } from "@/app/gym/members/actions";
 import { can } from "@/lib/access";
 import { requireStaff } from "@/lib/auth/context";
 import { addDays, dayOf, indiaDay, relativeDay, showDate, showDay } from "@/lib/members/dates";
@@ -23,11 +23,12 @@ import { Avatar } from "@/components/profile/avatar";
 import { IdentityForm } from "@/components/profile/identity-form";
 import { Notes } from "@/components/profile/notes";
 import { PhotoForm } from "@/components/profile/photo-form";
-import { AttendanceCard, HealthCard, MembershipCard, MovementCard, RiskCard, SectionTitle } from "@/components/profile/sections";
+import { AttendanceCard, HealthCard, MovementCard, RiskCard, SectionTitle } from "@/components/profile/sections";
 import { saveIdentityAction, setPhotoAction } from "@/app/gym/members/profile-actions";
 import { ageOn, genderLabel } from "@/lib/profile/identity";
 import { listNotes } from "@/lib/profile/service";
 import { profileSections } from "@/lib/profile/queries";
+import { MembershipCard } from "@/components/sales/membership-card";
 
 const SECTIONS = [
   ["identity", "Identity"], ["health", "Health"], ["membership", "Membership"], ["trainer", "Trainer"],
@@ -113,18 +114,17 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               <CardTitle>{m.status === "closed" ? "Closed lead" : m.status === "trial" ? "Trial" : "Next step"}</CardTitle>
               <CardDescription>
                 {m.status === "enquiry" && "Book a free trial. The movement test happens on the trial day."}
-                {m.status === "trial" && "Move the trial, mark them as joined, or close the lead."}
+                {m.status === "trial" && "Move the trial, sign them up, or close the lead."}
                 {m.status === "closed" && "Changed their mind? Reopen the lead."}
               </CardDescription>
             </CardHeader>
             {actions.includes("book_trial") && <BookTrialForm memberId={m.id} start={trialStart} end={trialEnd} today={today} moving={m.status === "trial"} />}
             <div className="flex flex-wrap items-center gap-2">
               {actions.includes("mark_joined") && (
-                <ActionButton action={markJoinedAction} fields={{ memberId: m.id }} variant="secondary" size="default">Mark as joined</ActionButton>
+                can(ctx.actor, "sales.sell") && <Button asChild variant="secondary"><Link href={`/gym/members/${m.id}/sell`}>Join and pay</Link></Button>
               )}
               {actions.includes("reopen") && <ActionButton action={reopenLeadAction} fields={{ memberId: m.id }} size="default">Reopen lead</ActionButton>}
             </div>
-            {actions.includes("mark_joined") && <p className="text-xs text-muted-foreground">Payments and membership plans arrive with the next update; for now this only marks them as a member.</p>}
             {actions.includes("close") && (
               <details>
                 <summary className="cursor-pointer text-sm font-semibold text-muted-foreground">Close this lead</summary>
@@ -171,7 +171,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
       <SectionTitle id="membership">Membership</SectionTitle>
       <div className="grid gap-4 lg:grid-cols-2">
-        <MembershipCard subscription={sec.subscription} today={sec.today} />
+        {!isLead && <MembershipCard ctx={ctx} member={m} />}
       </div>
 
       <SectionTitle id="trainer">Trainer and PT</SectionTitle>
