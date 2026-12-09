@@ -9,6 +9,13 @@ import { CONDITION_LABELS, GOALS } from "@/lib/intake/catalogue";
 import { CONSENT_WORDING } from "@/lib/consent/wording";
 import { formatDate, formatNumber, formatPhone } from "@/lib/member-format";
 import { PasswordForm } from "./password-form";
+import { Avatar } from "@/components/profile/avatar";
+import { IdentityForm } from "@/components/profile/identity-form";
+import { PhotoForm } from "@/components/profile/photo-form";
+import { AttendanceTiles } from "@/components/attendance/summary";
+import { MembershipCard } from "@/components/profile/sections";
+import { profileSections } from "@/lib/profile/queries";
+import { saveMyIdentityAction, setMyPhotoAction } from "./identity-actions";
 
 export const metadata = { title: "Me" };
 
@@ -29,12 +36,14 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
 
 export default async function ProfilePage() {
   const ctx = await requireMember();
-  const [me, intake, dataConsent] = await Promise.all([
+  const [me, intake, dataConsent, sec] = await Promise.all([
     ctx.db.member.findUniqueOrThrow({ where: { id: ctx.actor.memberId }, select: { name: true, phone: true } }),
     latestIntake(ctx, ctx.actor.memberId),
     ctx.db.consent.findFirst({ where: { memberId: ctx.actor.memberId, kind: "data_health", granted: true }, orderBy: { givenAt: "desc" } }),
+    profileSections(ctx, ctx.actor.memberId),
   ]);
-  if (!intake) redirect("/welcome");
+  if (!intake || !sec) redirect("/welcome");
+  const idn = sec.identity;
   const goal = GOALS.find((g) => g.key === intake.goal);
   const badge = SCREEN_BADGE[intake.screen];
 
@@ -43,12 +52,30 @@ export default async function ProfilePage() {
       <PageHeader title="Me" />
       <div className="flex flex-col gap-3">
         <Card>
+          <div className="flex items-center gap-3">
+            <Avatar name={me.name} url={idn.photoUrl} size={64} />
+            <PhotoForm action={setMyPhotoAction} hasPhoto={idn.hasPhoto} />
+          </div>
           <dl className="grid gap-2">
             <Row k="Name" v={me.name} />
             <Row k="Phone" v={formatPhone(me.phone)} />
             <Row k="Gym" v={ctx.gym.name} />
           </dl>
         </Card>
+
+        <Card>
+          <CardTitle>Personal details</CardTitle>
+          <IdentityForm action={saveMyIdentityAction} dateOfBirth={idn.dateOfBirth} gender={idn.gender} emergency={idn.emergency} today={sec.today} self />
+        </Card>
+
+        {sec.attendance && (
+          <Card>
+            <CardTitle>Your visits</CardTitle>
+            <AttendanceTiles stats={sec.attendance.stats} points={sec.attendance.points} />
+          </Card>
+        )}
+
+        <MembershipCard subscription={sec.subscription} today={sec.today} self />
 
         <Card>
           <div className="flex items-center justify-between">

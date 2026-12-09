@@ -62,6 +62,12 @@ export function eventText(type: string, data: EventData): string | null {
     case "member.password_reset": return "Password reset";
     case "followup.added": return `Follow-up added for ${day("day")}`;
     case "followup.done": return `${followUpLabel(String(d.kind ?? ""))} done`;
+    case "visit.checked_in": return d.method === "trainer" ? "Visit marked by staff" : "Checked in from the app";
+    case "visit.removed": return `Check-in for ${day("day")} removed`;
+    case "member.profile_changed": return `Profile changed (${String(d.fields ?? "").replace(/,/g, ", ")})${d.by === "member" ? " by the member" : ""}`;
+    case "member.photo_set": return "Photo added";
+    case "member.photo_removed": return "Photo removed";
+    case "member.note_added": return "Note added";
     default: return null;
   }
 }
