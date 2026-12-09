@@ -29,9 +29,11 @@ import { ageOn, genderLabel } from "@/lib/profile/identity";
 import { listNotes } from "@/lib/profile/service";
 import { profileSections } from "@/lib/profile/queries";
 import { MembershipCard } from "@/components/sales/membership-card";
+import { MemberSessionsCard } from "@/components/pt/member-sessions";
+import { MemberPlanCard } from "@/components/plans/member-plan-card";
 
 const SECTIONS = [
-  ["identity", "Identity"], ["health", "Health"], ["membership", "Membership"], ["trainer", "Trainer"],
+  ["identity", "Identity"], ["health", "Health"], ["membership", "Membership"], ["trainer", "Trainer"], ["plan", "Plan"],
   ["attendance", "Attendance"], ["movement", "Movement"], ["engagement", "Engagement"],
 ] as const;
 
@@ -193,7 +195,17 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             {trainers.length ? <AssignTrainerForm memberId={m.id} current={m.trainerId} trainers={trainers} /> : <p className="text-sm text-muted-foreground">Add trainers in Trainers first.</p>}
           </Card>
         )}
+        {!isLead && <MemberSessionsCard ctx={ctx} memberId={m.id} now={now} />}
       </div>
+
+      {!isLead && (
+        <>
+          <SectionTitle id="plan">Workout plan</SectionTitle>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <MemberPlanCard ctx={ctx} memberId={m.id} />
+          </div>
+        </>
+      )}
 
       <SectionTitle id="attendance">Attendance</SectionTitle>
       <div className="grid gap-4 lg:grid-cols-2">

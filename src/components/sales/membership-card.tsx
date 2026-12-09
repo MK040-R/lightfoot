@@ -95,7 +95,7 @@ export async function MembershipCard({ ctx, member }: { ctx: { actor: Extract<Ac
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span><b>{s.sessionsUsed}</b> of {s.sessionsTotal} sessions used</span>
                 {can(ctx.actor, "pt.markSession") && s.state === "active" && s.sessionsUsed < s.sessionsTotal && (
-                  <ActionButton action={ptSessionAction} fields={{ subscriptionId: s.id, delta: "1" }} variant="secondary">Session done</ActionButton>
+                  <ActionButton action={ptSessionAction} fields={{ subscriptionId: s.id, delta: "1" }} variant="ghost">Unbooked session done</ActionButton>
                 )}
                 {can(ctx.actor, "pt.markSession") && s.sessionsUsed > 0 && (
                   <ActionButton action={ptSessionAction} fields={{ subscriptionId: s.id, delta: "-1" }} variant="ghost">Undo</ActionButton>

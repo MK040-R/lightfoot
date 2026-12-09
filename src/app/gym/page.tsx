@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/app-shell";
-import { AlertList } from "@/components/alerts/alert-list";
+import { MyDay } from "@/components/pt/my-day";
 import { OwnerDashboard } from "@/components/dashboard/owner-dashboard";
 import { requireStaff } from "@/lib/auth/context";
 import { alertCounts, listAlerts } from "@/lib/alerts/service";
@@ -11,6 +9,9 @@ import { parseRange } from "@/lib/dashboard/metrics";
 import { dashboardData } from "@/lib/dashboard/queries";
 import { setupProgress } from "@/lib/gym-setup/progress";
 import { SetupCard } from "./setup/setup-card";
+import { addDays, indiaDay } from "@/lib/members/dates";
+import { needsBooking, ptRoster, runningLow, sessionsBetween } from "@/lib/pt/queries";
+import { showTime, weekStart } from "@/lib/pt/slots";
 
 export default async function GymHome({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const ctx = await requireStaff();
@@ -33,19 +34,32 @@ export default async function GymHome({ searchParams }: { searchParams: Promise<
     );
   }
 
-  const [rows, counts] = await Promise.all([listAlerts(ctx, { view: "open" }, now), alertCounts(ctx, undefined, now)]);
+  const today = indiaDay(now);
+  const monday = weekStart(today);
+  const [todays, tomorrow, week, roster, alerts, counts] = await Promise.all([
+    sessionsBetween(ctx, today, addDays(today, 1), { cancelled: true }),
+    sessionsBetween(ctx, addDays(today, 1), addDays(today, 2)),
+    sessionsBetween(ctx, monday, addDays(monday, 7)),
+    ptRoster(ctx, now),
+    listAlerts(ctx, { view: "open" }, now),
+    alertCounts(ctx, undefined, now),
+  ]);
+  const live = todays.filter((s) => s.status !== "cancelled");
+  const next = live.find((s) => s.status === "booked" && s.endsAt > now);
+  const parts = [
+    live.length ? `${live.length} PT session${live.length === 1 ? "" : "s"} today${next ? `, next at ${showTime(next.startsAt)}` : ""}.` : "No PT sessions today.",
+    counts.all ? `${counts.all} member${counts.all === 1 ? "" : "s"} need${counts.all === 1 ? "s" : ""} a nudge.` : "",
+  ];
   return (
     <>
-      <PageHeader eyebrow={gym.name} title="My day" sub={`Hi ${actor.name.split(" ")[0]}. ${counts.all ? `${counts.all} of your members need a nudge today.` : "Nobody needs chasing today."}`} />
-      <div className="grid gap-3">
-        <Card className="gap-0 p-0">
-          <AlertList rows={rows} now={now} empty="All caught up. Nice." />
-        </Card>
-        <p className="text-xs text-muted-foreground">
-          Re-tests due, pain reports and today&apos;s sessions will join this list soon. <Link href="/gym/alerts?view=snoozed" className="underline">Snoozed</Link> ·{" "}
-          <Link href="/gym/alerts?view=closed" className="underline">Closed</Link>
-        </p>
-      </div>
+      <PageHeader eyebrow={gym.name} title="My day" sub={`Hi ${actor.name.split(" ")[0]}. ${parts.filter(Boolean).join(" ")}`} />
+      <MyDay
+        now={now}
+        d={{
+          today: todays, tomorrow, weekCount: week.length, toBook: needsBooking(roster, now), low: runningLow(roster, today),
+          alerts, trainerName: actor.name, gymName: gym.name,
+        }}
+      />
     </>
   );
 }

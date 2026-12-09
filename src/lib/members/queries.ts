@@ -138,6 +138,11 @@ export async function memberProfile(ctx: StaffCtx, id: string) {
  * search happen in the browser, so this loads the whole list (members only: leads live on Leads
  * for owners). Money is left out for viewers without sales.view.
  */
+function planName(content: unknown): string | null {
+  if (!content) return null;
+  return (content as { name?: string }).name ?? "Workout plan";
+}
+
 export async function listMemberTable(ctx: StaffCtx, now = new Date()): Promise<{ rows: MemberRow[]; today: string }> {
   const today = indiaDay(now);
   const since = dateOnly(addDays(today, -7 * 26)); // enough for a half-year streak
@@ -162,6 +167,8 @@ export async function listMemberTable(ctx: StaffCtx, now = new Date()): Promise<
         payments: money ? { where: { status: "paid" }, select: { subscriptionId: true, amountPaise: true, status: true } } : false,
         visits: { where: { day: { gte: since } }, select: { day: true } },
         testSessions: { where: { status: "completed" }, orderBy: { completedAt: "desc" }, take: 1, select: { completedAt: true } },
+        bookings: { where: { status: "booked", slot: { startsAt: { gte: now } } }, orderBy: { slot: { startsAt: "asc" } }, take: 1, select: { slot: { select: { startsAt: true } } } },
+        workoutPlans: { orderBy: { createdAt: "desc" }, take: 1, select: { versions: { where: { status: "approved" }, take: 1, select: { content: true } } } },
       },
     }),
   ]);
@@ -194,6 +201,8 @@ export async function listMemberTable(ctx: StaffCtx, now = new Date()): Promise<
       streak: att.weekStreak,
       lastTest,
       retestDue: lastTest ? addDays(lastTest, RULES.retest.everyDays) : null,
+      nextSession: m.bookings[0]?.slot.startsAt.toISOString() ?? null,
+      workout: planName(m.workoutPlans[0]?.versions[0]?.content),
     };
   });
   return { rows, today };

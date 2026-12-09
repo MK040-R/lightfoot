@@ -60,6 +60,7 @@ model Gym {
   logo           GymLogo?
   workoutPlans   WorkoutPlan[]
   planVersions   PlanVersion[]
+  planTemplates  PlanTemplate[]
   sessionLogs    SessionLog[]
   painReports    PainReport[]
   trainerSlots   TrainerSlot[]
@@ -110,6 +111,8 @@ model Staff {
   bio          String?
   specialities String[]  @default([])
   ptPricePaise Int?      @map("pt_price_paise")
+  workHours    Json      @default("{}") @map("work_hours") // PT hours, same shape as gyms.hours; {} = use the gym's hours
+  sessionMins  Int       @default(60) @map("session_mins") // length of one PT session
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   gym             Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
@@ -118,6 +121,8 @@ model Staff {
   testSessions    TestSession[]
   slots           TrainerSlot[]
   ptSubscriptions Subscription[]
+  bookingsMade    Booking[]      @relation("BookingCreatedBy")
+  planTemplates   PlanTemplate[]
 
   @@unique([gymId, userId])
   @@index([userId])
@@ -427,6 +432,7 @@ model Subscription {
   package  PtPackage?      @relation(fields: [packageId], references: [id])
   trainer  Staff?          @relation(fields: [trainerId], references: [id], onDelete: SetNull)
   payments Payment[]
+  bookings Booking[]
 
   @@index([gymId, endsOn])
   @@index([memberId])
@@ -564,6 +570,7 @@ model PlanVersion {
   planId          String     @map("plan_id") @db.Uuid
   version         Int
   sourceSessionId String?    @map("source_session_id") @db.Uuid
+  templateId      String?    @map("template_id") @db.Uuid // the trainer's plan this was assigned from, if any
   content         Json
   status          PlanStatus @default(draft)
   approvedBy      String?    @map("approved_by") @db.Uuid
@@ -572,11 +579,40 @@ model PlanVersion {
 
   gym           Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
   plan          WorkoutPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
-  sourceSession TestSession? @relation(fields: [sourceSessionId], references: [id])
+  sourceSession TestSession?   @relation(fields: [sourceSessionId], references: [id])
+  template      PlanTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
   sessionLogs   SessionLog[]
 
   @@unique([planId, version])
+  @@index([templateId])
   @@map("plan_versions")
+}
+
+/// A workout plan a trainer builds once and gives to many members. Assigning copies the content
+/// into the member's own PlanVersion, so later edits here never change a member's plan silently.
+/// Sharing: "private" (only the author and the owner), "gym" (every trainer), "some" (sharedWith).
+model PlanTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  gymId      String   @map("gym_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid // staff id
+  name       String
+  goal       String? // weight_loss, muscle_building, strength_fitness, event_prep (intake goals)
+  level      String   @default("beginner") // beginner, intermediate, advanced
+  notes      String?
+  content    Json // { days: [{ name, items: [{ ref, name, sets, reps, seconds, restS, perSide, note }] }] }, see src/lib/plans/content.ts
+  sharing    String   @default("private")
+  sharedWith String[] @default([]) @map("shared_with") @db.Uuid
+  copiedFrom String?  @map("copied_from") @db.Uuid
+  archived   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  gym      Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  author   Staff         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  versions PlanVersion[]
+
+  @@index([gymId, archived])
+  @@map("plan_templates")
 }
 
 enum TrainingLocation {
@@ -621,6 +657,8 @@ model PainReport {
 
 // ───────────────────────── Booking ─────────────────────────
 
+/// A block of a trainer's time. Today every PT session gets its own slot (one booking each);
+/// group classes or blocked-off time can reuse it later.
 model TrainerSlot {
   id        String   @id @default(uuid()) @db.Uuid
   gymId     String   @map("gym_id") @db.Uuid
@@ -633,6 +671,7 @@ model TrainerSlot {
   bookings Booking[]
 
   @@index([trainerId, startsAt])
+  @@index([gymId, startsAt])
   @@map("trainer_slots")
 }
 
@@ -643,18 +682,31 @@ enum BookingStatus {
   no_show
 }
 
+/// A PT session: a member booked into a trainer's slot against a PT package (subscriptionId).
+/// attended and no_show each use up one session of the package; cancelled does not.
 model Booking {
-  id        String        @id @default(uuid()) @db.Uuid
-  gymId     String        @map("gym_id") @db.Uuid
-  slotId    String        @map("slot_id") @db.Uuid
-  memberId  String        @map("member_id") @db.Uuid
-  status    BookingStatus @default(booked)
-  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  id             String        @id @default(uuid()) @db.Uuid
+  gymId          String        @map("gym_id") @db.Uuid
+  slotId         String        @map("slot_id") @db.Uuid
+  memberId       String        @map("member_id") @db.Uuid
+  subscriptionId String?       @map("subscription_id") @db.Uuid
+  status         BookingStatus @default(booked)
+  seriesId       String?       @map("series_id") @db.Uuid // bookings made together by "repeat weekly"
+  bookedBy       String        @default("staff") @map("booked_by") // staff or member
+  createdBy      String?       @map("created_by") @db.Uuid // staff id when staff booked it
+  markedAt       DateTime?     @map("marked_at") @db.Timestamptz // when it was marked attended, no-show or cancelled
+  markedBy       String?       @map("marked_by") @db.Uuid // user id
+  note           String?
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
 
-  gym    Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  slot   TrainerSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
-  member Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  gym          Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  slot         TrainerSlot   @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  member       Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  creator      Staff?        @relation("BookingCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
 
+  @@index([memberId, status])
+  @@index([subscriptionId, status])
   @@map("bookings")
 }
 
