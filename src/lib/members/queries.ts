@@ -2,7 +2,13 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { memberOwnedScope, memberScope } from "@/lib/access";
 import type { StaffCtx } from "./service";
-import { endOfIndiaDay } from "./dates";
+import { RULES } from "@/config/rules";
+import { can } from "@/lib/access";
+import { attendanceStats } from "@/lib/attendance/stats";
+import { kindOf, summarise } from "@/lib/memberships/state";
+import { addDays, dateOnly, dayOf, endOfIndiaDay, indiaDay } from "./dates";
+import { memberCode } from "./format";
+import type { MemberRow } from "./table";
 import { funnelBySource } from "./lifecycle";
 
 /** Reads behind the Leads and Members screens. All go through memberScope (owner all, trainer assigned). */
@@ -112,7 +118,8 @@ export async function memberProfile(ctx: StaffCtx, id: string) {
   const member = await ctx.db.member.findFirst({
     where: { AND: [{ id }, memberScope(ctx.actor)] },
     select: {
-      id: true, name: true, phone: true, source: true, status: true, track: true, userId: true, createdAt: true,
+      id: true, memberNo: true, name: true, phone: true, source: true, status: true, track: true, userId: true, createdAt: true,
+      gym: { select: { memberPrefix: true } },
       trialStartsOn: true, trialEndsOn: true, closedReason: true, trainerId: true,
       trainer: { select: { id: true, name: true } },
     },
@@ -124,4 +131,70 @@ export async function memberProfile(ctx: StaffCtx, id: string) {
     ctx.db.event.findMany({ where: { subjectType: "member", subjectId: id }, orderBy: { at: "desc" }, take: 25, select: { id: true, type: true, data: true, at: true, actorId: true } }),
   ]);
   return { member, openFollowUps, doneFollowUps, events };
+}
+
+/**
+ * Every row of the Members table, with the numbers each column needs. Filtering, sorting and
+ * search happen in the browser, so this loads the whole list (members only: leads live on Leads
+ * for owners). Money is left out for viewers without sales.view.
+ */
+export async function listMemberTable(ctx: StaffCtx, now = new Date()): Promise<{ rows: MemberRow[]; today: string }> {
+  const today = indiaDay(now);
+  const since = dateOnly(addDays(today, -7 * 26)); // enough for a half-year streak
+  const money = can(ctx.actor, "sales.view");
+  const [gym, members] = await Promise.all([
+    ctx.db.gym.findFirst({ select: { memberPrefix: true } }),
+    ctx.db.member.findMany({
+      where: memberWhere(ctx, {}),
+      orderBy: { name: "asc" },
+      take: 3000,
+      select: {
+        id: true, memberNo: true, name: true, phone: true, status: true, createdAt: true, trialEndsOn: true,
+        trainer: { select: { id: true, name: true } },
+        subscriptions: {
+          where: { status: { not: "cancelled" } },
+          select: {
+            id: true, planId: true, packageId: true, startsOn: true, endsOn: true, status: true, pricePaise: true,
+            sessionsTotal: true, sessionsUsed: true, frozenFrom: true, frozenUntil: true, frozenDays: true,
+            plan: { select: { name: true } },
+          },
+        },
+        payments: money ? { where: { status: "paid" }, select: { subscriptionId: true, amountPaise: true, status: true } } : false,
+        visits: { where: { day: { gte: since } }, select: { day: true } },
+        testSessions: { where: { status: "completed" }, orderBy: { completedAt: "desc" }, take: 1, select: { completedAt: true } },
+      },
+    }),
+  ]);
+  const prefix = gym?.memberPrefix ?? "";
+  const rows = members.map((m): MemberRow => {
+    const s = summarise(m.subscriptions, m.payments ?? [], today);
+    const memberships = m.subscriptions.filter((x) => kindOf(x) === "membership").map((x) => dayOf(x.startsOn)).sort();
+    const isLead = m.status === "enquiry" || m.status === "trial";
+    const att = attendanceStats(m.visits.map((v) => dayOf(v.day)), today);
+    const lastTest = m.testSessions[0]?.completedAt ? indiaDay(m.testSessions[0].completedAt) : null;
+    const current = s.membership ?? s.nextMembership;
+    return {
+      id: m.id,
+      code: memberCode(prefix, m.memberNo),
+      no: m.memberNo,
+      name: m.name,
+      phone: m.phone,
+      status: m.status,
+      trainerId: m.trainer?.id ?? null,
+      trainerName: m.trainer?.name ?? null,
+      joinedOn: memberships[0] ?? (isLead ? null : indiaDay(m.createdAt)),
+      plan: current ? m.subscriptions.find((x) => x.id === current.id)?.plan?.name ?? "Membership" : null,
+      pt: !!s.pt,
+      ptLeft: s.ptSessionsLeft,
+      endsOn: s.coveredUntil,
+      trialEndsOn: m.status === "trial" && m.trialEndsOn ? dayOf(m.trialEndsOn) : null,
+      duePaise: money ? s.duePaise : null,
+      lastVisit: att.lastVisit,
+      perWeek: att.perWeek,
+      streak: att.weekStreak,
+      lastTest,
+      retestDue: lastTest ? addDays(lastTest, RULES.retest.everyDays) : null,
+    };
+  });
+  return { rows, today };
 }

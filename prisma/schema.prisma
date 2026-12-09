@@ -29,6 +29,8 @@ model Gym {
   whatsappNumber String?  @map("whatsapp_number")
   whatsappStatus String   @default("not_connected") @map("whatsapp_status")
   addOns         Json     @default("{}") @map("add_ons")
+  memberPrefix   String   @default("") @map("member_prefix") // member IDs read <prefix>-0042; filled from the gym's name on insert
+  nextMemberNo   Int      @default(1) @map("next_member_no") // next member number; a database trigger hands these out
   engineKeyEnc   String?  @map("engine_key_enc") // gym's engine key, encrypted at rest
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
@@ -141,6 +143,7 @@ model Member {
   track          MemberTrack?
   trainerId      String?      @map("trainer_id") @db.Uuid
   engineMemberId String       @unique @default(uuid()) @map("engine_member_id") @db.Uuid // anonymous id sent to the engine
+  memberNo       Int          @default(dbgenerated()) @map("member_no") // gym-scoped number, set by a database trigger; shown as <gym prefix>-0042
   pausedUntil    DateTime?    @map("paused_until") @db.Date
   alertSettings  Json         @default("{}") @map("alert_settings")
   trainingOptIn  Boolean      @default(false) @map("training_opt_in")
@@ -178,6 +181,7 @@ model Member {
   notes          MemberNote[]
 
   @@unique([gymId, phone])
+  @@unique([gymId, memberNo])
   @@index([gymId, status])
   @@index([trainerId])
   @@index([userId])
