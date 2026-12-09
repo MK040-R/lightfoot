@@ -64,6 +64,7 @@ model Gym {
   templates      MessageTemplate[]
   creditLedger   CreditEntry[]
   events         Event[]
+  memberNotes    MemberNote[]
 
   @@map("gyms")
 }
@@ -144,6 +145,10 @@ model Member {
   trialStartsOn  DateTime?    @map("trial_starts_on") @db.Date // leads: trial booked for these dates
   trialEndsOn    DateTime?    @map("trial_ends_on") @db.Date
   closedReason   String?      @map("closed_reason") // leads: why the lead was closed
+  photoPath      String?      @map("photo_path") // profile photo, private bucket member-photos
+  dateOfBirth    DateTime?    @map("date_of_birth") @db.Date
+  gender         String? // female, male, other, unsaid (src/lib/profile/identity.ts)
+  emergency      Json? // emergency contact { name, phone, relation } (src/lib/profile/identity.ts)
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -168,6 +173,7 @@ model Member {
   riskFlags      RiskFlag[]
   alerts         Alert[]
   messages       Message[]
+  notes          MemberNote[]
 
   @@unique([gymId, phone])
   @@index([gymId, status])
@@ -580,17 +586,23 @@ enum VisitMethod {
   trainer
 }
 
+/// One visit per member per India day: the first check-in of the day counts, later ones change nothing.
 model Visit {
-  id        String      @id @default(uuid()) @db.Uuid
-  gymId     String      @map("gym_id") @db.Uuid
-  memberId  String      @map("member_id") @db.Uuid
-  at        DateTime    @default(now()) @db.Timestamptz
-  method    VisitMethod
-  distanceM Int?        @map("distance_m")
+  id         String      @id @default(uuid()) @db.Uuid
+  gymId      String      @map("gym_id") @db.Uuid
+  memberId   String      @map("member_id") @db.Uuid
+  at         DateTime    @default(now()) @db.Timestamptz
+  day        DateTime    @db.Date // India calendar day of `at`
+  method     VisitMethod
+  distanceM  Int?        @map("distance_m") // app check-ins: distance from the gym's pin
+  accuracyM  Int?        @map("accuracy_m") // app check-ins: the phone's reported GPS accuracy
+  recordedBy String?     @map("recorded_by") @db.Uuid // trainer check-ins: the staff user who marked it
 
   gym    Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
   member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@unique([memberId, day])
+  @@index([gymId, day])
   @@index([gymId, memberId, at])
   @@map("visits")
 }
@@ -636,6 +648,24 @@ model Redemption {
   reward Reward @relation(fields: [rewardId], references: [id], onDelete: Cascade)
 
   @@map("redemptions")
+}
+
+// ───────────────────────── Engagement ─────────────────────────
+
+/// Staff notes on a member. Members never see these.
+model MemberNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  gymId     String   @map("gym_id") @db.Uuid
+  memberId  String   @map("member_id") @db.Uuid
+  authorId  String?  @map("author_id") @db.Uuid // staff user id
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  gym    Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, createdAt])
+  @@map("member_notes")
 }
 
 // ───────────────────────── Keep ─────────────────────────

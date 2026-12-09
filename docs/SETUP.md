@@ -111,6 +111,36 @@ already in the gym are skipped, so re-running a file is safe. Dates are read day
 - **Installable:** `src/app/manifest.ts`, `public/sw.js` (offline page only; pages are never served
   from cache), icons in `public/icons` (stand-in footprint icon until there's a logo).
 
+## Attendance (check-in) and points
+
+- **Gym QR:** owner prints the posters from Members → Check-ins → Check-in QR poster (`/print/qr-posters`):
+  the check-in QR (`/check-in/<gym-slug>`) for the entrance, the join QR for the front desk.
+- **Member check-in:** scanning the QR, or tapping Check in on Home, asks the phone for its location once.
+  The server accepts it if `distance − min(GPS accuracy, 100 m) ≤ 150 m` from the gym's pin
+  (`RULES.checkIn`). We store the distance and accuracy, never the coordinates. The QR alone proves
+  nothing (anyone can photograph it); the location check is what counts. **The gym needs its latitude
+  and longitude set in Settings → Gym profile**, or app check-ins are refused with a message.
+- **Staff check-in:** Members → Check-ins (search, Check in, Undo for today), or Mark visit today on the
+  member's profile. Trainers can mark only their own members.
+- **One visit per member per India day** (unique on `visits(member_id, day)`); the first one earns
+  `RULES.checkIn.pointsPerDay` point(s) in `points_ledger` (reason `check_in:<day>`). Undo removes both.
+  Lapsed, gone and closed members can't check in.
+- **Numbers** (`src/lib/attendance/stats.ts`): last visit, this week, per week (last 4 full weeks plus this
+  week so far), visits in the last 30 days, and the week streak: weeks in a row (Mon to Sun) with at least
+  `RULES.checkIn.streakMinVisitsPerWeek` visits; the running week never breaks it.
+
+## Member profile
+
+`/gym/members/[id]` has sections: Identity (photo, date of birth and age, gender, emergency contact,
+source, app login), Health (intake, screen, consents), Membership (read-only stand-in until payments),
+Trainer and PT, Attendance, Movement (placeholder for the movement engine's reports; re-test due 28 days
+after the last completed test), Engagement (staff notes, follow-ups, risk flags, activity). Members edit
+their own photo, date of birth, gender and emergency contact in Me. Staff notes are never shown to members.
+
+- **Photos** go to the private Supabase Storage bucket `member-photos` (created by the app on first upload,
+  600 KB limit), under `<gym-id>/<member-id>/`. The phone shrinks them to 512 px first. Shown through
+  one-hour signed links. Needs `SUPABASE_SECRET_KEY`; without it the profile shows initials.
+
 ## Alerts, dashboard and one-tap WhatsApp
 
 - **Rules** are in `src/lib/alerts/rules.ts` (pure, unit-tested) with their numbers in `RULES.atRisk` and

@@ -8,7 +8,7 @@ import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 export const GYM_SCOPED_MODELS = [
   "Staff", "Member", "FollowUp", "Intake", "Consent", "TestSession", "TestResult", "Report",
   "RetestRequest", "MembershipPlan", "PtPackage", "Subscription", "Payment", "Offer", "GymEquipment",
-  "WorkoutPlan", "PlanVersion", "SessionLog", "PainReport", "TrainerSlot", "Booking", "Visit",
+  "WorkoutPlan", "PlanVersion", "SessionLog", "PainReport", "TrainerSlot", "Booking", "Visit", "MemberNote",
   "PointsEntry", "Reward", "Redemption", "RiskFlag", "Alert", "Message", "MessageTemplate", "CreditEntry", "Event",
 ] as const satisfies readonly Prisma.ModelName[];
 

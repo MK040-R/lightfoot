@@ -28,14 +28,14 @@ describe.skipIf(!hasDb)("alerts engine and inbox", () => {
     await prisma.member.update({ where: { id: A.m1.id }, data: { createdAt: at("2026-11-01") } });
     await prisma.member.update({ where: { id: A.m2.id }, data: { createdAt: at("2026-11-01") } });
     await prisma.visit.createMany({ data: [
-      { gymId: A.gym.id, memberId: A.m1.id, at: at("2026-11-20"), method: "app" },
-      { gymId: A.gym.id, memberId: A.m1.id, at: at("2026-12-10"), method: "app" },
-      { gymId: A.gym.id, memberId: A.m2.id, at: at("2026-12-19"), method: "app" },
+      { gymId: A.gym.id, memberId: A.m1.id, at: at("2026-11-20"), day: day("2026-11-20"), method: "app" },
+      { gymId: A.gym.id, memberId: A.m1.id, at: at("2026-12-10"), day: day("2026-12-10"), method: "app" },
+      { gymId: A.gym.id, memberId: A.m2.id, at: at("2026-12-19"), day: day("2026-12-19"), method: "app" },
     ] });
     const s = await prisma.subscription.create({ data: { gymId: A.gym.id, memberId: A.m1.id, planId: plan.id, startsOn: day("2026-11-25"), endsOn: day("2026-12-24") } });
     await prisma.payment.create({ data: { gymId: A.gym.id, memberId: A.m1.id, subscriptionId: s.id, amountPaise: 50000, method: "cash", paidAt: at("2026-11-25") } });
     // Gym B: a member who would alert, to prove gyms stay apart.
-    await prisma.visit.create({ data: { gymId: B.gym.id, memberId: B.m1.id, at: at("2026-11-01"), method: "app" } });
+    await prisma.visit.create({ data: { gymId: B.gym.id, memberId: B.m1.id, at: at("2026-11-01"), day: day("2026-11-01"), method: "app" } });
   });
 
   it("raises alerts, flags at risk, and moves the member to at_risk", async () => {
@@ -106,7 +106,7 @@ describe.skipIf(!hasDb)("alerts engine and inbox", () => {
     const s = await prisma.subscription.findFirstOrThrow({ where: { memberId: A.m1.id } });
     await prisma.payment.create({ data: { gymId: A.gym.id, memberId: A.m1.id, subscriptionId: s.id, amountPaise: 100000, method: "upi", paidAt: NOW } });
     await prisma.subscription.create({ data: { gymId: A.gym.id, memberId: A.m1.id, planId: s.planId, startsOn: day("2026-12-25"), endsOn: day("2027-01-24") } });
-    await prisma.visit.create({ data: { gymId: A.gym.id, memberId: A.m1.id, at: NOW, method: "app" } });
+    await prisma.visit.create({ data: { gymId: A.gym.id, memberId: A.m1.id, at: NOW, day: day("2026-12-20"), method: "app" } });
     const later = new Date(NOW.getTime() + 2 * 3600_000);
     const r = await sync(A, later);
     expect(r).toMatchObject({ cleared: 2, backToActive: 1, flagsCleared: 2 }); // dues and not-visiting; renewal was dismissed

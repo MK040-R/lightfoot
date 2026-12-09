@@ -40,6 +40,8 @@ const PERMISSIONS = {
   "sales.view": ["owner"],
   "dashboard.view": ["owner"],
   "tests.run": ["owner", "trainer"],
+  "attendance.mark": ["owner", "trainer"],
+  "member.notes": ["owner", "trainer"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

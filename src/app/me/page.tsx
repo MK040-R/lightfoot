@@ -10,6 +10,9 @@ import { latestIntake } from "@/lib/intake/read";
 import { SCREEN_COPY } from "@/lib/intake/screen";
 import { GOALS } from "@/lib/intake/catalogue";
 import { CONSENT_WORDING } from "@/lib/consent/wording";
+import { CheckInButton } from "@/components/attendance/check-in-button";
+import { AttendanceTiles } from "@/components/attendance/summary";
+import { CAN_CHECK_IN, memberAttendance } from "@/lib/attendance/service";
 
 const SCREEN_ALERT = { green: "good", amber: "warn", red: "bad" } as const;
 
@@ -18,7 +21,11 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const intake = await latestIntake(ctx, ctx.actor.memberId);
   if (!intake) redirect("/welcome");
   const { welcome } = await searchParams;
-  const tested = await ctx.db.testSession.count({ where: { memberId: ctx.actor.memberId, status: "completed" } });
+  const [tested, attendance, me] = await Promise.all([
+    ctx.db.testSession.count({ where: { memberId: ctx.actor.memberId, status: "completed" } }),
+    memberAttendance(ctx, ctx.actor.memberId),
+    ctx.db.member.findUniqueOrThrow({ where: { id: ctx.actor.memberId }, select: { status: true } }),
+  ]);
   const goal = GOALS.find((g) => g.key === intake.goal);
   const screen = SCREEN_COPY[intake.screen];
 
@@ -37,6 +44,13 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
             <div className="font-semibold">{screen.title}</div>
             <div className="mt-1 text-sm">{screen.body}</div>
           </Alert>
+        )}
+
+        {attendance && CAN_CHECK_IN.includes(me.status) && (
+          <Card className="gap-3" aria-label="Check in">
+            <CheckInButton done={attendance.stats.lastVisit === attendance.today} />
+            <AttendanceTiles stats={attendance.stats} points={attendance.points} />
+          </Card>
         )}
 
         {tested === 0 && intake.screen !== "red" && (
