@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { InstallCard } from "@/components/member/install-card";
+import { MyMembershipCard } from "@/components/sales/member-card";
 import { requireMember } from "@/lib/auth/context";
 import { latestIntake } from "@/lib/intake/read";
 import { SCREEN_COPY } from "@/lib/intake/screen";
@@ -50,6 +51,8 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
             <p className="text-sm text-muted-foreground">{CONSENT_WORDING.test_recording.text()}</p>
           </Card>
         )}
+
+        <MyMembershipCard ctx={ctx} />
 
         <Card className="gap-1">
           <div className="flex items-center justify-between gap-2">

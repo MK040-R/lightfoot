@@ -5,6 +5,17 @@ import { RULES } from "@/config/rules";
 import { addDays, atIndiaTime, dayOf, indiaDay } from "@/lib/members/dates";
 import { dueFor, kindOf, stateOn, summarise, type SubRow } from "./state";
 
+/** Merge the rows of one split payment (same member, time, method, reference, status) for display. */
+export function groupPayments<T extends { memberId: string; paidAt: Date; method: string; reference: string | null; status: string; amountPaise: number }>(rows: T[]): (T & { parts: number })[] {
+  const out = new Map<string, T & { parts: number }>();
+  for (const r of rows) {
+    const k = [r.memberId, r.paidAt.toISOString(), r.method, r.reference ?? "", r.status].join("|");
+    const g = out.get(k);
+    if (g) { g.amountPaise += r.amountPaise; g.parts++; } else out.set(k, { ...r, parts: 1 });
+  }
+  return [...out.values()];
+}
+
 /** Reads behind Sales, the member's money card, the join flow and the member's own Pay card. */
 
 type Ctx = { actor: Actor; db: GymDb };
@@ -39,7 +50,7 @@ export async function memberMoney(ctx: Ctx, memberId: string, now = new Date()) 
     duePaise: dueFor(s, payments),
     name: s.plan?.name ?? s.package?.name ?? (kindOf(s) === "pt" ? "PT package" : "Membership"),
   }));
-  return { today, subs: rows, payments, summary: summarise(subs, payments, today), pending: payments.filter((p) => p.status === "pending") };
+  return { today, subs: rows, payments, history: groupPayments(payments), summary: summarise(subs, payments, today), pending: groupPayments(payments.filter((p) => p.status === "pending")) };
 }
 
 /** Sales overview for the owner: dues, renewals coming up, payments waiting for a check, takings. */
@@ -105,14 +116,14 @@ export async function salesOverview(ctx: Ctx, now = new Date()) {
     dues,
     duesTotal: dues.reduce((a, d) => a + d.duePaise, 0),
     renewals,
-    pending,
+    pending: groupPayments(pending),
     month: {
       start: monthStart,
       totalPaise: monthPayments.reduce((a, p) => a + p.amountPaise, 0),
-      count: monthPayments.length,
+      count: groupPayments(monthPayments).length,
       byMethod: [...byMethod.entries()].sort((a, b) => b[1] - a[1]),
     },
-    recent: monthPayments.slice(0, 30),
+    recent: groupPayments(monthPayments).slice(0, 30),
   };
 }
 
@@ -126,7 +137,7 @@ export async function listPayments(ctx: Ctx, opts: { from: string; to: string })
   });
   const staff = await ctx.db.staff.findMany({ where: { userId: { in: [...new Set(rows.map((r) => r.recordedBy).filter((x): x is string => !!x))] } }, select: { userId: true, name: true } });
   const nameOf = new Map(staff.map((s) => [s.userId, s.name]));
-  return rows.map((r) => ({ ...r, recordedByName: r.recordedBy ? nameOf.get(r.recordedBy) ?? null : null }));
+  return groupPayments(rows).map((r) => ({ ...r, recordedByName: r.recordedBy ? nameOf.get(r.recordedBy) ?? null : null }));
 }
 
 /** Member lookup for the join flow, with visibility checked. */

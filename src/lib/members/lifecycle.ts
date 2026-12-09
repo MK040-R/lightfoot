@@ -4,7 +4,7 @@ import { addDays, atIndiaTime, indiaDay } from "./dates";
 /**
  * Lead lifecycle (BRD §7): Enquiry → Trial → Member, or Closed (and reopened).
  * Pure functions, so the rules are unit-tested without a database.
- * "Mark joined" is the stand-in until wave 2 adds payments and the convert flow.
+ * "mark_joined" offers Join and pay (src/lib/memberships), which turns the lead into a member.
  */
 export type LeadStatus = "enquiry" | "trial" | "active" | "at_risk" | "lapsed" | "gone" | "paused" | "closed";
 export type LeadAction = "book_trial" | "close" | "reopen" | "mark_joined";

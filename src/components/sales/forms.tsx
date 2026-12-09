@@ -76,9 +76,9 @@ export function UpiForm({ upiId, upiName, gymName }: { upiId: string | null; upi
   );
 }
 
-export function MethodSelect({ id, defaultValue = "cash" }: { id: string; defaultValue?: string }) {
+export function MethodSelect({ id, defaultValue = "cash", onChange }: { id: string; defaultValue?: string; onChange?: (method: string) => void }) {
   return (
-    <Select id={id} name="method" defaultValue={defaultValue}>
+    <Select id={id} name="method" defaultValue={defaultValue} onChange={onChange ? (e) => onChange(e.target.value) : undefined}>
       {METHODS.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
     </Select>
   );

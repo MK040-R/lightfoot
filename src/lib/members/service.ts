@@ -4,7 +4,7 @@ import { normalizeIndianPhone } from "@/lib/auth/phone";
 import type { GymDb } from "@/lib/db/scoped";
 import { recordEvent } from "@/lib/events";
 import { atIndiaTime, dateOnly, indiaDay, isDay } from "./dates";
-import { AUTO_KINDS, LEAD_KINDS, TRIAL_KINDS, canDo, defaultTrialEnd, leadFollowUps, trialFollowUps } from "./lifecycle";
+import { AUTO_KINDS, canDo, defaultTrialEnd, leadFollowUps, trialFollowUps } from "./lifecycle";
 
 /**
  * Leads and members: every change a trainer or owner makes from the Leads and Members screens.
@@ -113,16 +113,6 @@ export async function reopenLead(ctx: StaffCtx, memberId: string, now = new Date
   const updated = await ctx.db.member.update({ where: { id: m.id }, data: { status: "enquiry", closedReason: null } });
   await ctx.db.followUp.create({ data: { gymId: ctx.actor.gymId, memberId: m.id, kind: "lead_day_1", dueAt: leadFollowUps(now)[0]!.dueAt } });
   await event(ctx, "member.lead_reopened", m.id);
-  return updated;
-}
-
-/** Stand-in for the wave 2 convert flow (plan, payment): the lead becomes a member. */
-export async function markJoined(ctx: StaffCtx, memberId: string) {
-  const m = await visibleMember(ctx, memberId);
-  if (!canDo("mark_joined", m.status)) throw new MemberActionError("Already a member.");
-  await clearOpen(ctx, m.id, [...LEAD_KINDS, ...TRIAL_KINDS]);
-  const updated = await ctx.db.member.update({ where: { id: m.id }, data: { status: "active", closedReason: null } });
-  await event(ctx, "member.joined", m.id, { was: m.status });
   return updated;
 }
 

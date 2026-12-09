@@ -337,20 +337,30 @@ async function findPayment(ctx: StaffCtx, paymentId: string) {
   return p;
 }
 
+/**
+ * One payment split over several subscriptions is stored as one row per subscription, all with the
+ * same member, time, method and reference. Confirming, rejecting or undoing acts on the whole group.
+ */
+function siblings(ctx: StaffCtx, p: { memberId: string; paidAt: Date; method: string; reference: string | null; status: string }) {
+  return ctx.db.payment.findMany({ where: { memberId: p.memberId, paidAt: p.paidAt, method: p.method, reference: p.reference, status: p.status } });
+}
+
 /** Staff confirm a member's "I've paid" after checking it arrived in the gym's account. */
 export async function confirmPayment(ctx: StaffCtx, paymentId: string, now = new Date()) {
   need(ctx, "sales.sell");
   const p = await findPayment(ctx, paymentId);
   if (p.status === "paid") return p;
   if (p.status !== "pending") throw new SalesError("Only a payment waiting for a check can be confirmed.");
-  if (p.subscriptionId) {
-    const dues = await memberDues(ctx.db, p.memberId);
-    const due = dues.find((d) => d.subId === p.subscriptionId)?.duePaise ?? 0;
-    if (p.amountPaise > due) throw new SalesError("This is more than is owed now (someone may have recorded it already). Reject it instead.");
+  const group = await siblings(ctx, p);
+  const dues = await memberDues(ctx.db, p.memberId);
+  for (const g of group) {
+    const due = dues.find((d) => d.subId === g.subscriptionId)?.duePaise ?? 0;
+    if (g.subscriptionId && g.amountPaise > due) throw new SalesError("This is more than is owed now (someone may have recorded it already). Reject it instead.");
   }
-  const updated = await ctx.db.payment.update({ where: { id: p.id }, data: { status: "paid", recordedBy: ctx.actor.userId, paidAt: now } });
-  await ev(ctx, "payment.confirmed", p.memberId, { amountPaise: p.amountPaise, reference: p.reference });
-  return updated;
+  await ctx.db.payment.updateMany({ where: { id: { in: group.map((g) => g.id) } }, data: { status: "paid", recordedBy: ctx.actor.userId, paidAt: now } });
+  const amount = group.reduce((a, g) => a + g.amountPaise, 0);
+  await ev(ctx, "payment.confirmed", p.memberId, { amountPaise: amount, reference: p.reference });
+  return { ...p, status: "paid", amountPaise: amount };
 }
 
 /** Staff couldn't find the member's payment: it stops counting as waiting. */
@@ -359,9 +369,9 @@ export async function rejectPayment(ctx: StaffCtx, paymentId: string, reason: st
   const p = await findPayment(ctx, paymentId);
   if (p.status !== "pending") throw new SalesError("Only a payment waiting for a check can be rejected.");
   const why = cleanText(reason) ?? "Not received";
-  const updated = await ctx.db.payment.update({ where: { id: p.id }, data: { status: "failed", voidReason: why, voidedAt: now, voidedBy: ctx.actor.userId } });
-  await ev(ctx, "payment.rejected", p.memberId, { amountPaise: p.amountPaise, reason: why });
-  return updated;
+  const group = await siblings(ctx, p);
+  await ctx.db.payment.updateMany({ where: { id: { in: group.map((g) => g.id) } }, data: { status: "failed", voidReason: why, voidedAt: now, voidedBy: ctx.actor.userId } });
+  await ev(ctx, "payment.rejected", p.memberId, { amountPaise: group.reduce((a, g) => a + g.amountPaise, 0), reason: why });
 }
 
 /** Owner undoes a payment recorded by mistake. The amount becomes owed again. */
@@ -372,9 +382,9 @@ export async function voidPayment(ctx: StaffCtx, paymentId: string, reason: stri
   if (p.provider !== "manual") throw new SalesError("Online payments are refunded through the payment provider.");
   const why = cleanText(reason);
   if (!why) throw new SalesError("Say why, e.g. entered twice.");
-  const updated = await ctx.db.payment.update({ where: { id: p.id }, data: { status: "void", voidReason: why, voidedAt: now, voidedBy: ctx.actor.userId } });
-  await ev(ctx, "payment.voided", p.memberId, { amountPaise: p.amountPaise, reason: why });
-  return updated;
+  const group = await siblings(ctx, p);
+  await ctx.db.payment.updateMany({ where: { id: { in: group.map((g) => g.id) } }, data: { status: "void", voidReason: why, voidedAt: now, voidedBy: ctx.actor.userId } });
+  await ev(ctx, "payment.voided", p.memberId, { amountPaise: group.reduce((a, g) => a + g.amountPaise, 0), reason: why });
 }
 
 /** Owner cancels a membership or PT package sold by mistake. Undo its payments first. */

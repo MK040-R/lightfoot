@@ -3,8 +3,9 @@ import { forGym } from "@/lib/db/scoped";
 import type { Actor } from "@/lib/access";
 import { hasDb, makeGym, testPrisma } from "../support/db";
 import {
-  MemberActionError, addFollowUp, assignTrainer, bookTrial, closeLead, completeFollowUp, createLead, markJoined, reopenLead, updateDetails,
+  MemberActionError, addFollowUp, assignTrainer, bookTrial, closeLead, completeFollowUp, createLead, reopenLead, updateDetails,
 } from "@/lib/members/service";
+import { sell } from "@/lib/memberships/service";
 import { leadFunnel, listDueFollowUps, listLeads, listMembersFiltered, memberCounts, memberProfile } from "@/lib/members/queries";
 
 describe.skipIf(!hasDb)("leads and members", () => {
@@ -75,11 +76,12 @@ describe.skipIf(!hasDb)("leads and members", () => {
     expect(m).toMatchObject({ status: "enquiry", closedReason: null });
     expect(await prisma.followUp.count({ where: { memberId: lead.id, doneAt: null } })).toBe(1);
 
-    await markJoined(owner, lead.id);
+    const plan = await prisma.membershipPlan.create({ data: { gymId: A.gym.id, name: "1 month", durationDays: 30, pricePaise: 150000 } });
+    await sell(owner, lead.id, { planId: plan.id });
     expect((await prisma.member.findUniqueOrThrow({ where: { id: lead.id } })).status).toBe("active");
-    await expect(markJoined(owner, lead.id)).rejects.toThrow(/Already a member/);
+    expect(await prisma.followUp.count({ where: { memberId: lead.id, doneAt: null } })).toBe(0);
     const types = (await prisma.event.findMany({ where: { subjectId: lead.id }, orderBy: { at: "asc" } })).map((e) => e.type);
-    expect(types).toEqual(["member.lead_created", "member.trial_booked", "member.trial_moved", "member.lead_closed", "member.lead_reopened", "member.joined"]);
+    expect(types).toEqual(["member.lead_created", "member.trial_booked", "member.trial_moved", "member.lead_closed", "member.lead_reopened", "membership.sold", "member.joined"]);
   });
 
   it("a trainer can't act on another trainer's member", async () => {

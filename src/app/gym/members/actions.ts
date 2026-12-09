@@ -4,7 +4,7 @@ import { requireStaff, type Ctx } from "@/lib/auth/context";
 import { memberScope, type Actor } from "@/lib/access";
 import { MemberAccountError, setMemberPassword } from "@/lib/auth/member-accounts";
 import {
-  MemberActionError, addFollowUp, assignTrainer, bookTrial, closeLead, completeFollowUp, createLead, markJoined, reopenLead, updateDetails,
+  MemberActionError, addFollowUp, assignTrainer, bookTrial, closeLead, completeFollowUp, createLead, reopenLead, updateDetails,
 } from "@/lib/members/service";
 import { loginText, waLink } from "@/lib/members/whatsapp";
 
@@ -58,13 +58,6 @@ export async function reopenLeadAction(_: FormState, form: FormData): Promise<Fo
   return run(async (ctx) => {
     await reopenLead(ctx, str(form, "memberId"));
     return { ok: "Lead reopened, with a follow-up tomorrow." };
-  });
-}
-
-export async function markJoinedAction(_: FormState, form: FormData): Promise<FormState> {
-  return run(async (ctx) => {
-    await markJoined(ctx, str(form, "memberId"));
-    return { ok: "Marked as a member." };
   });
 }
 
