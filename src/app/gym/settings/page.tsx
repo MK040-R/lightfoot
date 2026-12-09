@@ -19,7 +19,7 @@ export default async function SettingsPage() {
   const steps = [
     { done: Boolean(hours && gym.address), label: "Gym profile and hours", href: "/gym/settings" },
     { done: trainers > 0, label: trainers ? `${trainers} trainer${trainers === 1 ? "" : "s"} added` : "Add trainers", href: "/gym/trainers" },
-    { done: equipment > 0, label: equipment ? `${equipment} equipment types ticked` : "Tick your equipment", href: "/gym/settings/equipment" },
+    { done: equipment > 0, label: equipment ? `${equipment} equipment ${equipment === 1 ? "item" : "items"} ticked` : "Tick your equipment", href: "/gym/settings/equipment" },
     { done: members > 0, label: members ? `${members} members in the app` : "Import your member list", href: "/gym/settings/import" },
   ];
   const left = steps.filter((s) => !s.done).length;
