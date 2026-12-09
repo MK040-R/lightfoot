@@ -29,6 +29,7 @@ import { ageOn, genderLabel } from "@/lib/profile/identity";
 import { listNotes } from "@/lib/profile/service";
 import { profileSections } from "@/lib/profile/queries";
 import { MembershipCard } from "@/components/sales/membership-card";
+import { MemberSessionsCard } from "@/components/pt/member-sessions";
 
 const SECTIONS = [
   ["identity", "Identity"], ["health", "Health"], ["membership", "Membership"], ["trainer", "Trainer"],
@@ -191,6 +192,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             {trainers.length ? <AssignTrainerForm memberId={m.id} current={m.trainerId} trainers={trainers} /> : <p className="text-sm text-muted-foreground">Add trainers in Trainers first.</p>}
           </Card>
         )}
+        {!isLead && <MemberSessionsCard ctx={ctx} memberId={m.id} now={now} />}
       </div>
 
       <SectionTitle id="attendance">Attendance</SectionTitle>
