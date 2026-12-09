@@ -12,7 +12,7 @@ const DISMISS_KEY = "lf-install-dismissed";
  * "Add to home screen". Android Chrome gives us an install prompt to trigger; iPhone Safari
  * doesn't, so there we show the two taps. Hidden once installed (opened from the icon) or dismissed.
  */
-export function InstallCard() {
+export function InstallCard({ appName }: { appName: string }) {
   const [mode, setMode] = useState<"hidden" | "prompt" | "ios" | "other">("hidden");
   const [promptEvent, setPromptEvent] = useState<PromptEvent | null>(null);
 
@@ -50,7 +50,7 @@ export function InstallCard() {
         <X className="size-4" />
       </button>
       <div className="flex items-center gap-2 font-semibold">
-        <SquarePlus className="size-5 text-brand" aria-hidden /> Add Lightfoot to your home screen
+        <SquarePlus className="size-5 text-brand" aria-hidden /> Add {appName} to your home screen
       </div>
       {mode === "prompt" && promptEvent && (
         <>

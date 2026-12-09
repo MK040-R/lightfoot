@@ -1,12 +1,13 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
 import { prisma } from "@/lib/db/client";
 import { forGym, type GymDb } from "@/lib/db/scoped";
 import type { Actor } from "@/lib/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
+import { HOST_GYM_HEADER } from "@/lib/brand/headers";
 import { listActors, pickActor } from "./resolve";
 
 export const GYM_COOKIE = "lf_gym";
@@ -29,8 +30,16 @@ export const getUserId = cache(async (): Promise<string | null> => {
 const loadContext = cache(async (want: "staff" | "member" | "any"): Promise<Ctx | null> => {
   const userId = await getUserId();
   if (!userId) return null;
-  const preferred = (await cookies()).get(GYM_COOKIE)?.value;
-  const actor = pickActor(await listActors(prisma, userId), want, preferred);
+  let actors = await listActors(prisma, userId);
+  let preferred = (await cookies()).get(GYM_COOKIE)?.value;
+  // On a gym's own sub-domain (iron-republic.lightfoot.health) only roles at that gym count.
+  const hostSlug = (await headers()).get(HOST_GYM_HEADER);
+  if (hostSlug) {
+    const hostGym = await prisma.gym.findUnique({ where: { slug: hostSlug }, select: { id: true } });
+    actors = actors.filter((a) => a.gymId === hostGym?.id);
+    preferred = hostGym?.id;
+  }
+  const actor = pickActor(actors, want, preferred);
   if (!actor) return null;
   const gym = await prisma.gym.findUniqueOrThrow({ where: { id: actor.gymId }, select: { id: true, name: true, slug: true } });
   return { actor, gym, db: forGym(prisma, actor.gymId) };

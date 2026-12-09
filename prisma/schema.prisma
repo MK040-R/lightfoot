@@ -32,6 +32,11 @@ model Gym {
   memberPrefix   String   @default("") @map("member_prefix") // member IDs read <prefix>-0042; filled from the gym's name on insert
   nextMemberNo   Int      @default(1) @map("next_member_no") // next member number; a database trigger hands these out
   engineKeyEnc   String?  @map("engine_key_enc") // gym's engine key, encrypted at rest
+  // Brand: what members and staff see. See src/lib/brand.
+  displayName    String?  @map("display_name") // short name on the app and home-screen icon, e.g. "Iron Republic"
+  brandColor     String?  @map("brand_color") // the gym's colour as #rrggbb, as the owner picked it
+  logoTone       String?  @map("logo_tone") // "dark" (needs a light tile) or "light" (needs a dark tile)
+  logoVersion    Int      @default(0) @map("logo_version") // bumps on every logo change, busts caches
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -50,6 +55,7 @@ model Gym {
   payments       Payment[]
   offers         Offer[]
   equipment      GymEquipment[]
+  logo           GymLogo?
   workoutPlans   WorkoutPlan[]
   planVersions   PlanVersion[]
   sessionLogs    SessionLog[]
@@ -473,6 +479,21 @@ model PaymentAccount {
   gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
 
   @@map("payment_accounts")
+}
+
+/// The gym's logo, kept apart from `gyms` so ordinary gym reads don't carry the image.
+/// Always a PNG (the browser converts and shrinks before upload). Served at /brand/<slug>/logo.
+model GymLogo {
+  gymId       String   @id @map("gym_id") @db.Uuid
+  data        Bytes
+  contentType String   @default("image/png") @map("content_type")
+  width       Int
+  height      Int
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@map("gym_logos")
 }
 
 model Offer {

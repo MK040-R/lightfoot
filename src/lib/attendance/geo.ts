@@ -37,7 +37,7 @@ export function checkInVerdict(gym: { latitude?: number | null; longitude?: numb
 }
 
 export const VERDICT_TEXT: Record<Exclude<Verdict, { ok: true }>["reason"], string> = {
-  no_gym_pin: "Your gym hasn't set its location in Lightfoot yet, so the app can't check you in. Ask your trainer to mark your visit.",
+  no_gym_pin: "Your gym hasn't set its location in the app yet, so the app can't check you in. Ask your trainer to mark your visit.",
   bad_reading: "Couldn't read your location. Turn on location for this browser and try again, or ask your trainer to mark your visit.",
   too_far: "You don't seem to be at the gym yet. Check in when you're inside, or ask your trainer to mark your visit.",
 };

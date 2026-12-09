@@ -6,6 +6,8 @@ import { IntakeForm } from "@/components/intake/intake-form";
 import type { GoalKey } from "@/lib/intake/catalogue";
 import { ServiceWorker } from "@/components/member/service-worker";
 import { saveMyIntake } from "./actions";
+import { brandById } from "@/lib/brand";
+import { GymMark, PoweredBy, markProps } from "@/components/brand/gym-mark";
 
 export const metadata: Metadata = { title: "A few questions" };
 
@@ -15,14 +17,18 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const { update } = await searchParams;
   const current = await latestIntake(ctx, ctx.actor.memberId);
   if (current && !update) redirect("/me");
+  const brand = (await brandById(ctx.gym.id))!;
 
   return (
-    <div className="min-h-dvh bg-background px-4 py-6">
+    <div className="min-h-dvh bg-background">
       <ServiceWorker />
-      <div className="mx-auto flex max-w-md flex-col gap-4">
+      <header className="flex items-center gap-3 px-4 py-3" style={{ background: brand.palette.vivid, color: brand.palette.onVivid }}>
+        <GymMark mark={markProps(brand)} size={36} className="ring-white/25" />
+        <div className="truncate font-bold tracking-tight">{brand.shortName}</div>
+      </header>
+      <div className="mx-auto flex max-w-md flex-col gap-4 px-4 py-6">
         <div>
-          <p className="text-xs font-bold text-brand">{ctx.gym.name}</p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {current ? "Update your answers" : `Welcome, ${ctx.actor.name.split(" ")[0]}`}
           </h1>
           {!current && <p className="mt-1 text-sm text-muted-foreground">Three short steps. It takes about two minutes.</p>}
@@ -34,6 +40,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           submitLabel={current ? "Save" : "Finish"}
           initial={current ? { heightCm: current.heightCm, weightKg: current.weightKg, goal: current.goal as GoalKey, goalNote: current.goalNote, conditions: current.conditions } : undefined}
         />
+        <div className="text-center"><PoweredBy /></div>
       </div>
     </div>
   );
