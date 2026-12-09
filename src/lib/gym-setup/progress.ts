@@ -7,7 +7,7 @@ type Ctx = { db: GymDb; gym: { id: string } };
 
 export async function setupFacts(ctx: Ctx): Promise<SetupFacts> {
   const [gym, plans, packages, account, trainers, equipment, members] = await Promise.all([
-    ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id }, select: { address: true, hours: true, latitude: true, longitude: true, setupDoneAt: true } }),
+    ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id }, select: { address: true, hours: true, latitude: true, longitude: true, brandColor: true, logoTone: true, setupDoneAt: true } }),
     ctx.db.membershipPlan.count({ where: { active: true } }),
     ctx.db.ptPackage.count({ where: { active: true } }),
     ctx.db.paymentAccount.findFirst({ select: { upiId: true } }),
@@ -19,6 +19,7 @@ export async function setupFacts(ctx: Ctx): Promise<SetupFacts> {
     address: Boolean(gym.address?.trim()),
     hours: readHours(gym.hours) !== null,
     pin: gym.latitude !== null && gym.longitude !== null,
+    brand: Boolean(gym.brandColor || gym.logoTone),
     plans,
     packages,
     upi: Boolean(account?.upiId),

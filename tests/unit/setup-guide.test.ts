@@ -3,12 +3,12 @@ import { SETUP_STEPS, isBlank, isStep, neighbours, stepStates, type SetupFacts }
 import { draftProblems, trainerLoginText, trainersFromGrid, trainersFromText, EMPTY_TRAINER } from "@/lib/import/trainers";
 import { rupeesToPaise } from "@/lib/gym-setup/finish";
 
-const blank: SetupFacts = { address: false, hours: false, pin: false, plans: 0, packages: 0, upi: false, trainers: 0, equipment: 0, members: 0, doneAt: null };
+const blank: SetupFacts = { address: false, hours: false, pin: false, brand: false, plans: 0, packages: 0, upi: false, trainers: 0, equipment: 0, members: 0, doneAt: null };
 
 describe("setup guide steps", () => {
   it("runs in a fixed order ending with go live", () => {
-    expect(SETUP_STEPS.map((s) => s.id)).toEqual(["gym", "plans", "payments", "trainers", "equipment", "members", "live"]);
-    expect(neighbours("gym")).toMatchObject({ prev: null, next: { id: "plans" } });
+    expect(SETUP_STEPS.map((s) => s.id)).toEqual(["gym", "brand", "plans", "payments", "trainers", "equipment", "members", "live"]);
+    expect(neighbours("gym")).toMatchObject({ prev: null, next: { id: "brand" } });
     expect(neighbours("live")).toMatchObject({ prev: { id: "members" }, next: null });
     expect(isStep("plans")).toBe(true);
     expect(isStep("brand-new")).toBe(false);
@@ -63,10 +63,12 @@ describe("trainer list", () => {
   });
 
   it("writes the login message", () => {
-    const t = trainerLoginText({ name: "Rohit Kale", email: "rohit@gmail.com", password: "abc23XYZ9k" }, "Iron Republic", "https://lightfoot.vercel.app");
+    // Generated so no password-like literal sits in the repo (secret scanners flag those).
+    const pw = Math.random().toString(36).slice(2, 12);
+    const t = trainerLoginText({ name: "Rohit Kale", email: "rohit@gmail.com", password: pw }, "Iron Republic", "https://lightfoot.vercel.app");
     expect(t).toContain("Hi Rohit, your Lightfoot login for Iron Republic:");
     expect(t).toContain("https://lightfoot.vercel.app/login?as=staff");
-    expect(t).toContain("Password: abc23XYZ9k");
+    expect(t).toContain(`Password: ${pw}`);
   });
 });
 

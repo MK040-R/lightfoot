@@ -71,6 +71,10 @@
   --color-brand: #0f4c3f;
   --color-brand-strong: #0b3a30;
   --color-brand-soft: #e6f2ef;
+  /* The gym's colour exactly as picked (decoration only) and the text that sits on it.
+     All brand colours are replaced per gym on <body>, see src/lib/brand/color.ts. */
+  --color-brand-vivid: #0f4c3f;
+  --color-on-brand-vivid: #ffffff;
   --color-accent-blue: #1d6fe0;
   --color-navy: #0d1b33;
   --color-navy-soft: #16294a;

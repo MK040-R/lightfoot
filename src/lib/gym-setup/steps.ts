@@ -4,6 +4,7 @@
  */
 export const SETUP_STEPS = [
   { id: "gym", title: "Gym details", why: "Address, phone, opening hours and the map pin that check-in uses." },
+  { id: "brand", title: "Logo and colour", why: "Your logo and colour on every screen your members see. Lightfoot stays in the background." },
   { id: "plans", title: "Plans and prices", why: "What members pay for: memberships and PT packages." },
   { id: "payments", title: "Getting paid", why: "Your UPI ID, so members can pay you by scanning a QR." },
   { id: "trainers", title: "Trainers", why: "Each trainer gets a login and sees only their own members." },
@@ -30,6 +31,7 @@ export type SetupFacts = {
   address: boolean;
   hours: boolean;
   pin: boolean;
+  brand: boolean;
   plans: number;
   packages: number;
   upi: boolean;
@@ -48,6 +50,7 @@ export function stepStates(f: SetupFacts): StepState[] {
       done: f.address && f.hours,
       summary: f.address && f.hours ? (f.pin ? "Address, hours and map pin set" : "Set. Add the map pin for check-in") : "Address and hours to fill in",
     },
+    brand: { done: f.brand, summary: f.brand ? "Logo or colour set" : "Using the default look" },
     plans: {
       done: f.plans > 0,
       summary: f.plans ? `${n(f.plans, "plan")}${f.packages ? `, ${n(f.packages, "PT package")}` : ""}` : "No plans yet",
@@ -63,5 +66,5 @@ export function stepStates(f: SetupFacts): StepState[] {
 
 /** A brand new gym: nothing filled in at all. Such owners are sent straight into the guide. */
 export function isBlank(f: SetupFacts) {
-  return !f.address && !f.hours && !f.plans && !f.upi && !f.trainers && !f.equipment && !f.members;
+  return !f.address && !f.hours && !f.brand && !f.plans && !f.upi && !f.trainers && !f.equipment && !f.members;
 }

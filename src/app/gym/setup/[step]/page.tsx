@@ -13,6 +13,9 @@ import { listTrainers } from "@/lib/gym-setup/trainers";
 import { rupees } from "@/lib/memberships/money";
 import { listPackages, listPlans } from "@/lib/memberships/queries";
 import { ProfileForm } from "@/app/gym/settings/profile-form";
+import { BrandForm } from "@/app/gym/settings/brand/brand-form";
+import { brandById } from "@/lib/brand";
+import { gymHostLabel, rootDomain } from "@/lib/brand/host";
 import { EquipmentForm } from "@/app/gym/settings/equipment/equipment-form";
 import { ImportFlow } from "@/app/gym/settings/import/import-flow";
 import { TrainerListForm } from "@/app/gym/trainers/trainer-list-form";
@@ -43,6 +46,19 @@ async function GymStep({ ctx }: { ctx: Ctx }) {
         hours: hours ?? DEFAULT_HOURS,
       }}
       hoursSet={Boolean(hours)}
+    />
+  );
+}
+
+async function BrandStep({ ctx }: { ctx: Ctx }) {
+  const brand = (await brandById(ctx.gym.id))!;
+  return (
+    <BrandForm
+      gymName={brand.name}
+      initial={{ displayName: brand.shortName === brand.name ? "" : brand.shortName, brandColor: brand.color ?? "" }}
+      logo={{ url: brand.logoUrl, tone: brand.logoTone }}
+      address={gymHostLabel(brand.slug)}
+      addressLive={Boolean(rootDomain())}
     />
   );
 }
@@ -184,6 +200,7 @@ export default async function SetupStepPage({ params }: { params: Promise<{ step
   const { prev, next } = neighbours(step as SetupStepId);
   const body = {
     gym: <GymStep ctx={ctx} />,
+    brand: <BrandStep ctx={ctx} />,
     plans: <PlansStep ctx={ctx} />,
     payments: <PaymentsStep ctx={ctx} />,
     trainers: <TrainersStep ctx={ctx} />,

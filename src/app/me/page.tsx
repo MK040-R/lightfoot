@@ -78,7 +78,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
           <p className="text-sm">{goal?.label}{intake.goalNote ? `: ${intake.goalNote}` : ""}</p>
         </Card>
 
-        <InstallCard />
+        <InstallCard appName={ctx.gym.name} />
 
         <p className="px-1 text-sm text-muted-foreground">Your plan, bookings and progress show up here after your first test.</p>
       </div>

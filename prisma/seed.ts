@@ -10,6 +10,7 @@
  */
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type MemberStatus } from "../src/generated/prisma/client.ts";
@@ -79,6 +80,15 @@ async function main() {
     create: { name: "Iron Republic Fitness", slug: "iron-republic", address: "Baner, Pune", latitude: 18.559, longitude: 73.7868 },
     update: {},
   });
+
+  // Brand: Iron Republic's own colour, short name and logo (prisma/seed-assets). Only filled in if the
+  // owner hasn't set their own, so re-seeding never overwrites a real choice.
+  if (!gym.brandColor && !gym.logoTone) {
+    const png = readFileSync(new URL("./seed-assets/iron-republic-logo.png", import.meta.url));
+    const logo = { data: new Uint8Array(png), contentType: "image/png", width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+    await prisma.gymLogo.upsert({ where: { gymId: gym.id }, create: { gymId: gym.id, ...logo }, update: logo });
+    await prisma.gym.update({ where: { id: gym.id }, data: { displayName: "Iron Republic", brandColor: "#c2410c", logoTone: "dark", logoVersion: { increment: 1 } } });
+  }
 
   // Owner
   const ownerId = await authUser(ownerEmail, { kind: "staff" });

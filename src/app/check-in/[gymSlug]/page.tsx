@@ -8,6 +8,8 @@ import { CAN_CHECK_IN, memberAttendance } from "@/lib/attendance/service";
 import { getUserId } from "@/lib/auth/context";
 import { prisma } from "@/lib/db/client";
 import { findGymBySlug } from "@/lib/join";
+import { brandBySlug } from "@/lib/brand";
+import { BrandedCard } from "@/components/brand/gym-mark";
 
 export const metadata: Metadata = { title: "Check in" };
 
@@ -22,6 +24,7 @@ export default async function CheckInPage({ params }: { params: Promise<{ gymSlu
   if (!gym) notFound();
   if (!(await getUserId())) redirect(`/login?as=member&next=/check-in/${gym.slug}`);
   const ctx = await memberAtGym(gym.id);
+  const brand = await brandBySlug(gym.slug);
 
   let body: React.ReactNode;
   if (!ctx) {
@@ -44,7 +47,7 @@ export default async function CheckInPage({ params }: { params: Promise<{ gymSlu
             {a.stats.weekStreak > 1 && <> · {a.stats.weekStreak}-week streak</>}
           </p>
         )}
-        <Link href="/me" className="text-sm font-semibold text-accent-blue">Open my app</Link>
+        <Link href="/me" className="text-sm font-semibold text-brand">Open my app</Link>
       </>
     ) : (
       <Alert variant="warn">Your membership isn&apos;t active, so check-in is off. Talk to the front desk to renew.</Alert>
@@ -52,15 +55,12 @@ export default async function CheckInPage({ params }: { params: Promise<{ gymSlu
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-background px-4 py-8">
-      <div className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border bg-card p-6 shadow-xs">
-        <div>
-          <div className="text-sm font-bold tracking-tight text-brand">Lightfoot</div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Check in at {gym.name}</h1>
-          {ctx && <p className="mt-1 text-sm text-muted-foreground">Hi {ctx.actor.name.split(" ")[0]}. One point for every day you come in.</p>}
-        </div>
-        {body}
+    <BrandedCard brand={brand} eyebrow="Check in at">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{ctx ? `Hi ${ctx.actor.name.split(" ")[0]}` : "Check in"}</h1>
+        {ctx && <p className="mt-1 text-sm text-muted-foreground">One point for every day you come in.</p>}
       </div>
-    </div>
+      {body}
+    </BrandedCard>
   );
 }

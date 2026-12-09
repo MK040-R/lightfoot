@@ -42,7 +42,7 @@ export default async function GymHome({ searchParams }: { searchParams: Promise<
           <AlertList rows={rows} now={now} empty="All caught up. Nice." />
         </Card>
         <p className="text-xs text-muted-foreground">
-          Re-tests due, pain reports and today&apos;s sessions join this list in wave 3. <Link href="/gym/alerts?view=snoozed" className="underline">Snoozed</Link> ·{" "}
+          Re-tests due, pain reports and today&apos;s sessions will join this list soon. <Link href="/gym/alerts?view=snoozed" className="underline">Snoozed</Link> ·{" "}
           <Link href="/gym/alerts?view=closed" className="underline">Closed</Link>
         </p>
       </div>
