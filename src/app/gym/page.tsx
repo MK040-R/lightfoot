@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shell/app-shell";
 import { MyDay } from "@/components/pt/my-day";
 import { OwnerDashboard } from "@/components/dashboard/owner-dashboard";
@@ -6,6 +7,8 @@ import { alertCounts, listAlerts } from "@/lib/alerts/service";
 import { ensureAlertsFresh } from "@/lib/alerts/sync";
 import { parseRange } from "@/lib/dashboard/metrics";
 import { dashboardData } from "@/lib/dashboard/queries";
+import { setupProgress } from "@/lib/gym-setup/progress";
+import { SetupCard } from "./setup/setup-card";
 import { addDays, indiaDay } from "@/lib/members/dates";
 import { needsBooking, ptRoster, runningLow, sessionsBetween } from "@/lib/pt/queries";
 import { showTime, weekStart } from "@/lib/pt/slots";
@@ -17,11 +20,15 @@ export default async function GymHome({ searchParams }: { searchParams: Promise<
   const now = new Date();
 
   if (actor.role === "owner") {
+    const setup = await setupProgress(ctx);
+    // A brand new gym has nothing to show on a dashboard: start the owner in the setup guide.
+    if (!setup.finished && setup.blank) redirect("/gym/setup");
     const range = parseRange((await searchParams).range);
     const [d, today] = await Promise.all([dashboardData(ctx, range, now), listAlerts(ctx, { view: "open", take: 5 }, now)]);
     return (
       <>
         <PageHeader eyebrow={gym.name} title="Dashboard" />
+        {!setup.finished && <SetupCard steps={setup.steps} />}
         <OwnerDashboard d={d} range={range} today={today} now={now} />
       </>
     );

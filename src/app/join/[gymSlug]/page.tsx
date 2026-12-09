@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db/client";
 import { getUserId } from "@/lib/auth/context";
 import { findGymBySlug, isMemberOf } from "@/lib/join";
 import { JoinForm, JoinSignedIn } from "./join-form";
+import { brandBySlug } from "@/lib/brand";
+import { BrandedCard } from "@/components/brand/gym-mark";
 
 export const metadata: Metadata = { title: "Join" };
 
@@ -16,25 +18,23 @@ export default async function JoinPage({ params }: { params: Promise<{ gymSlug: 
 
   const userId = await getUserId();
   const already = userId ? await isMemberOf(prisma, gym.id, userId) : false;
+  const brand = await brandBySlug(gym.slug);
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-background px-4 py-8">
-      <div className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-xs">
-        <div className="mb-6">
-          <div className="text-sm font-bold tracking-tight text-brand">Lightfoot</div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Join {gym.name}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Set up your account in a minute. Then a few questions about you, so your trainer can plan your first session.
-          </p>
-        </div>
-        {already ? (
-          <Link href="/me" className="font-semibold text-brand underline">You&apos;re already a member here. Open the app</Link>
-        ) : userId ? (
-          <JoinSignedIn slug={gym.slug} gymName={gym.name} />
-        ) : (
-          <JoinForm slug={gym.slug} />
-        )}
+    <BrandedCard brand={brand} eyebrow="Welcome to">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Join {brand?.shortName ?? gym.name}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Set up your account in a minute. Then a few questions about you, so your trainer can plan your first session.
+        </p>
       </div>
-    </div>
+      {already ? (
+        <Link href="/me" className="font-semibold text-brand underline">You&apos;re already a member here. Open the app</Link>
+      ) : userId ? (
+        <JoinSignedIn slug={gym.slug} gymName={gym.name} />
+      ) : (
+        <JoinForm slug={gym.slug} />
+      )}
+    </BrandedCard>
   );
 }

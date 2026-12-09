@@ -41,7 +41,7 @@ export function JoinForm({ slug }: { slug: string }) {
       )}
       <Button type="submit" size="lg" disabled={pending}>{pending ? "Setting up…" : "Create my account"}</Button>
       <p className="text-center text-sm text-muted-foreground">
-        Already have a Lightfoot login? <Link href={signIn} className="font-semibold text-brand underline-offset-4 hover:underline">Sign in</Link>
+        Already have an account? <Link href={signIn} className="font-semibold text-brand underline-offset-4 hover:underline">Sign in</Link>
       </p>
     </form>
   );

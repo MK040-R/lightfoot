@@ -5,6 +5,7 @@ import type { GymDb } from "@/lib/db/scoped";
 import { prisma } from "@/lib/db/client";
 import { recordEvent } from "@/lib/events";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { normalizeIndianPhone } from "@/lib/auth/phone";
 
 /**
  * Trainer logins. Supabase public sign-up is off, so the owner creates each trainer's login here:
@@ -152,4 +153,44 @@ export function listTrainers(ctx: Ctx) {
       _count: { select: { members: { where: { status: { notIn: ["gone", "closed"] } } } } },
     },
   });
+}
+
+/** A starting password that is easy to read out or type: no 0/O, 1/l. */
+export function startingPassword(): string {
+  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const buf = new Uint32Array(10);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (n) => chars[n % chars.length]).join("");
+}
+
+export type TrainerImportRow = { name: string; email: string; phone: string; specialities: string; ptPrice: string };
+export type TrainerImportResult =
+  | { ok: true; name: string; email: string; phone: string | null; password: string | null }
+  | { ok: false; name: string; email: string; error: string };
+
+/**
+ * Add several trainers at once, each with their own starting password. Rows are independent:
+ * one bad row doesn't stop the others. A login that already exists keeps its password (null).
+ */
+export async function importTrainers(ctx: Ctx, rows: TrainerImportRow[], auth: AdminAuth = admin()): Promise<TrainerImportResult[]> {
+  mustManage(ctx);
+  if (rows.length > 50) throw new TrainerError("Add at most 50 trainers at a time.");
+  const out: TrainerImportResult[] = [];
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const email = r.email.trim().toLowerCase();
+    const name = r.name.trim();
+    if (seen.has(email)) { out.push({ ok: false, name, email, error: "Same email as a row above" }); continue; }
+    seen.add(email);
+    const password = startingPassword();
+    const res = await addTrainer(ctx, { name, email, password, bio: "", specialities: r.specialities ?? "", ptPrice: r.ptPrice ?? "" }, auth);
+    if (res.ok) {
+      const phone = r.phone?.trim() ? normalizeIndianPhone(r.phone) : null;
+      out.push({ ok: true, name, email, phone, password: res.reusedLogin ? null : password });
+    } else {
+      const first = res.error ?? Object.values(res.errors ?? {}).flat()[0] ?? "Couldn't add";
+      out.push({ ok: false, name, email, error: first });
+    }
+  }
+  return out;
 }

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/gym/settings", label: "Gym profile" },
+  { href: "/gym/settings/brand", label: "Brand" },
   { href: "/gym/settings/equipment", label: "Equipment" },
   { href: "/gym/settings/import", label: "Import members" },
 ];
