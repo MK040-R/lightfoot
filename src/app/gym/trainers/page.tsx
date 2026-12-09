@@ -19,7 +19,10 @@ export default async function TrainersPage() {
     <>
       <PageHeader title="Trainers" sub={`${active.length} active${trainers.length > active.length ? `, ${trainers.length - active.length} turned off` : ""}`} />
       <div className="grid gap-4">
-        <AddTrainer gymName={ctx.gym.name} startOpen={trainers.length === 0} />
+        <div className="flex flex-wrap items-center gap-3">
+          <AddTrainer gymName={ctx.gym.name} startOpen={trainers.length === 0} />
+          <Link href="/gym/setup/trainers" className="text-sm font-semibold text-accent-blue">Add several at once</Link>
+        </div>
         <Card className="gap-0 p-0">
           <ul className="divide-y" aria-label="Trainers">
             {trainers.map((t) => (

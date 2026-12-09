@@ -32,6 +32,8 @@ model Gym {
   engineKeyEnc   String?  @map("engine_key_enc") // gym's engine key, encrypted at rest
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  /// When the owner finished (or hid) the setup guide. Null: show the guide and the dashboard card.
+  setupDoneAt    DateTime? @map("setup_done_at") @db.Timestamptz
 
   staff          Staff[]
   members        Member[]
