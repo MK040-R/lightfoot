@@ -15,6 +15,7 @@ describe.skipIf(!hasDb)("member logins (phone + password, reset by trainer)", ()
   const fakeAdmin = () => ({
     createUser: vi.fn(async () => ({ data: { user: { id: randomUUID() } }, error: null })),
     updateUserById: vi.fn(async () => ({ data: { user: null }, error: null })),
+    getUserById: vi.fn(async (id: string) => ({ data: { user: { id } }, error: null as { message: string } | null })),
   });
   const trainer = (s: typeof G.t1): Actor => ({ kind: "staff", role: "trainer", userId: s.userId, gymId: s.gymId, staffId: s.id, name: s.name });
 
@@ -37,6 +38,17 @@ describe.skipIf(!hasDb)("member logins (phone + password, reset by trainer)", ()
     await setMemberPassword({ actor: trainer(G.t1), db: forGym(prisma, G.gym.id) }, G.m1.id, "newpass1", admin as never);
     expect(admin.createUser).not.toHaveBeenCalled();
     expect(admin.updateUserById).toHaveBeenCalledOnce();
+  });
+
+  it("makes the missing login under the same id when the member's users row has none", async () => {
+    const { setMemberPassword } = await import("@/lib/auth/member-accounts");
+    const admin = fakeAdmin();
+    admin.getUserById.mockResolvedValueOnce({ data: { user: null as never }, error: { message: "User not found" } });
+    const before = (await prisma.member.findUniqueOrThrow({ where: { id: G.m1.id } })).userId!;
+    const { userId } = await setMemberPassword({ actor: trainer(G.t1), db: forGym(prisma, G.gym.id) }, G.m1.id, "again123", admin as never);
+    expect(userId).toBe(before);
+    expect(admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ id: before, password: "again123", email_confirm: true }));
+    expect(admin.updateUserById).not.toHaveBeenCalled();
   });
 
   it("refuses another trainer's member, and short passwords", async () => {

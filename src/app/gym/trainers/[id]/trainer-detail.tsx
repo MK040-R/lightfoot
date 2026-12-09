@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { resetTrainerPasswordAction, setTrainerActiveAction, updateTrainerAction } from "../actions";
 import { BioField, Field, suggestPassword, type FieldErrors } from "../fields";
 
-type T = { id: string; active: boolean; members: number; name: string; bio: string; specialities: string; ptPrice: string };
+type T = { id: string; hasLogin: boolean; active: boolean; members: number; name: string; bio: string; specialities: string; ptPrice: string };
 
 export function TrainerDetail({ trainer }: { trainer: T }) {
   const [f, setF] = useState({ name: trainer.name, bio: trainer.bio, specialities: trainer.specialities, ptPrice: trainer.ptPrice });
@@ -16,6 +16,7 @@ export function TrainerDetail({ trainer }: { trainer: T }) {
   const [pw, setPw] = useState("");
   const [pwMsg, setPwMsg] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const [active, setActive] = useState(trainer.active);
+  const [hasLogin, setHasLogin] = useState(trainer.hasLogin);
   const [confirmOff, setConfirmOff] = useState(false);
   const [pending, start] = useTransition();
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -49,8 +50,12 @@ export function TrainerDetail({ trainer }: { trainer: T }) {
 
       <div className="grid gap-4">
         <Card>
-          <div className="flex items-center gap-2 font-semibold"><KeyRound className="size-4" /> Reset password</div>
-          <p className="-mt-2 text-sm text-muted-foreground">If they forgot it. Give them the new one yourself; nothing is emailed.</p>
+          <div className="flex items-center gap-2 font-semibold"><KeyRound className="size-4" /> {hasLogin ? "Reset password" : "Give login"}</div>
+          <p className="-mt-2 text-sm text-muted-foreground">
+            {hasLogin
+              ? "If they forgot it. Give them the new one yourself; nothing is emailed."
+              : `${trainer.name.split(" ")[0]} can't sign in yet. Set a password and pass it on; they sign in with their email. Nothing is emailed.`}
+          </p>
           <form
             className="flex items-end gap-2"
             onSubmit={(e) => {
@@ -58,15 +63,18 @@ export function TrainerDetail({ trainer }: { trainer: T }) {
               start(async () => {
                 setPwMsg(null);
                 const res = await resetTrainerPasswordAction(trainer.id, pw);
-                setPwMsg(res.ok ? { tone: "good", text: `Done. New password: ${pw}` } : { tone: "bad", text: res.error ?? res.errors?.password?.[0] ?? "Couldn't reset it" });
+                if (res.ok) {
+                  setHasLogin(true);
+                  setPwMsg({ tone: "good", text: res.created ? `Login ready. They sign in with their email and password: ${pw}` : `Done. New password: ${pw}` });
+                } else setPwMsg({ tone: "bad", text: res.error ?? res.errors?.password?.[0] ?? "Couldn't save it" });
               });
             }}
           >
             <div className="flex-1">
-              <Field id="t-newpw" label="New password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" required />
+              <Field id="t-newpw" label={hasLogin ? "New password" : "Password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" required />
             </div>
             <Button type="button" variant="outline" onClick={() => setPw(suggestPassword())}>Suggest</Button>
-            <Button type="submit" disabled={pending || pw.length < 8}>Reset</Button>
+            <Button type="submit" disabled={pending || pw.length < 8}>{hasLogin ? "Reset" : "Give login"}</Button>
           </form>
           {pwMsg && <Alert variant={pwMsg.tone}>{pwMsg.text}</Alert>}
         </Card>

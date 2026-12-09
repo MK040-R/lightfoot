@@ -13,6 +13,7 @@ const phone = () => "9" + String(Math.floor(Math.random() * 1e9)).padStart(9, "0
 const fakeAdmin = () => ({
   createUser: vi.fn(async () => ({ data: { user: { id: randomUUID() } }, error: null })),
   updateUserById: vi.fn(async () => ({ data: { user: null }, error: null })),
+    getUserById: vi.fn(async (id: string) => ({ data: { user: { id } }, error: null as { message: string } | null })),
 });
 const intake = { heightCm: 172, weightKg: 81.5, goal: "event_prep", goalNote: "Half marathon in March", conditions: [] as { key: string; detail?: string }[], agreeData: true };
 

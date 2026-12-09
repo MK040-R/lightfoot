@@ -23,6 +23,7 @@ describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
   const fakeAdmin = () => ({
     createUser: vi.fn(async () => ({ data: { user: { id: randomUUID() } }, error: null })),
     updateUserById: vi.fn(async () => ({ data: { user: null }, error: null })),
+    getUserById: vi.fn(async (id: string) => ({ data: { user: { id } }, error: null as { message: string } | null })),
   });
 
   beforeAll(async () => {
@@ -91,12 +92,23 @@ describe.skipIf(!hasDb)("gym setup: profile, equipment, trainers", () => {
   it("resets a password only for a login used only at this gym", async () => {
     const { resetTrainerPassword } = await import("@/lib/gym-setup/trainers");
     const admin = fakeAdmin();
-    expect(await resetTrainerPassword(ctx(owner()), G.t2.id, PW, admin as never)).toEqual({ ok: true });
+    expect(await resetTrainerPassword(ctx(owner()), G.t2.id, PW, admin as never)).toEqual({ ok: true, created: false });
     expect(admin.updateUserById).toHaveBeenCalledWith(G.t2.userId, { password: PW });
     const shared = await prisma.staff.findFirstOrThrow({ where: { gymId: G.gym.id, userId: Other.users.t1.id } });
     expect(await resetTrainerPassword(ctx(owner()), shared.id, PW, fakeAdmin() as never)).toMatchObject({ ok: false, error: expect.stringMatching(/elsewhere/) });
     // another gym's trainer is invisible
     await expect(resetTrainerPassword(ctx(owner()), Other.t2.id, PW, fakeAdmin() as never)).rejects.toThrow(/not found/);
+  });
+
+  it("gives a login to a trainer whose row has none (seeded by SQL), keeping the same id", async () => {
+    const { resetTrainerPassword } = await import("@/lib/gym-setup/trainers");
+    const admin = fakeAdmin();
+    admin.getUserById.mockResolvedValueOnce({ data: { user: null as never }, error: { message: "User not found" } });
+    expect(await resetTrainerPassword(ctx(owner()), G.t2.id, PW, admin as never)).toEqual({ ok: true, created: true });
+    const email = (await prisma.user.findUniqueOrThrow({ where: { id: G.t2.userId } })).email;
+    expect(admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ id: G.t2.userId, email, password: PW, email_confirm: true }));
+    expect(admin.updateUserById).not.toHaveBeenCalled();
+    expect(await prisma.event.count({ where: { subjectId: G.t2.id, type: "staff.login_created" } })).toBe(1);
   });
 
   it("turns a trainer off and back on; off means no sign-in to this gym", async () => {

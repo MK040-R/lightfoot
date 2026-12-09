@@ -6,7 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { recordEvent } from "@/lib/events";
 import { MEMBER_PASSWORD_MIN, memberLoginEmail } from "./phone";
 
-type AdminAuth = Pick<ReturnType<typeof createSupabaseAdminClient>["auth"]["admin"], "createUser" | "updateUserById">;
+type AdminAuth = Pick<ReturnType<typeof createSupabaseAdminClient>["auth"]["admin"], "createUser" | "updateUserById" | "getUserById">;
 
 export class MemberAccountError extends Error {}
 
@@ -33,8 +33,25 @@ export async function setMemberPassword(
     const existing = await prisma.user.findUnique({ where: { phone: member.phone } });
     userId = existing?.id ?? null;
   }
+  // A users row can exist with no Supabase login behind it (rows seeded by SQL): make the login
+  // under the same id so every link to it keeps working.
+  let loginExists = false;
   if (userId) {
+    const { data, error } = await admin.getUserById(userId);
+    if (error && !/not.?found/i.test(error.message)) throw new MemberAccountError(error.message);
+    loginExists = Boolean(data?.user);
+  }
+  if (userId && loginExists) {
     const { error } = await admin.updateUserById(userId, { password });
+    if (error) throw new MemberAccountError(error.message);
+  } else if (userId) {
+    const { error } = await admin.createUser({
+      id: userId,
+      email: memberLoginEmail(member.phone),
+      password,
+      email_confirm: true,
+      user_metadata: { phone: member.phone, kind: "member" },
+    });
     if (error) throw new MemberAccountError(error.message);
   } else {
     const { data, error } = await admin.createUser({
@@ -53,7 +70,7 @@ export async function setMemberPassword(
   }
   if (member.userId !== userId) await ctx.db.member.update({ where: { id: member.id }, data: { userId } });
   await recordEvent(ctx.db, ctx.actor.gymId, {
-    type: member.userId ? "member.password_reset" : "member.login_created",
+    type: member.userId && loginExists ? "member.password_reset" : "member.login_created",
     subjectType: "member",
     subjectId: member.id,
     actorId: ctx.actor.userId || null, // empty during self sign-up: the login doesn't exist yet
