@@ -1,18 +1,44 @@
-import { ComingSoon } from "@/components/coming-soon";
+import Link from "next/link";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/app-shell";
+import { AlertList } from "@/components/alerts/alert-list";
+import { OwnerDashboard } from "@/components/dashboard/owner-dashboard";
 import { requireStaff } from "@/lib/auth/context";
+import { alertCounts, listAlerts } from "@/lib/alerts/service";
+import { ensureAlertsFresh } from "@/lib/alerts/sync";
+import { parseRange } from "@/lib/dashboard/metrics";
+import { dashboardData } from "@/lib/dashboard/queries";
 
-export default async function GymHome() {
-  const { actor, gym } = await requireStaff();
-  return actor.role === "owner" ? (
+export default async function GymHome({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  const ctx = await requireStaff();
+  const { actor, gym } = ctx;
+  await ensureAlertsFresh(actor.gymId);
+  const now = new Date();
+
+  if (actor.role === "owner") {
+    const range = parseRange((await searchParams).range);
+    const [d, today] = await Promise.all([dashboardData(ctx, range, now), listAlerts(ctx, { view: "open", take: 5 }, now)]);
+    return (
+      <>
+        <PageHeader eyebrow={gym.name} title="Dashboard" />
+        <OwnerDashboard d={d} range={range} today={today} now={now} />
+      </>
+    );
+  }
+
+  const [rows, counts] = await Promise.all([listAlerts(ctx, { view: "open" }, now), alertCounts(ctx, undefined, now)]);
+  return (
     <>
-      <PageHeader eyebrow={gym.name} title="Dashboard" />
-      <ComingSoon wave={4} what="Trial conversion, PT sold, members at risk and renewals, on live data." />
-    </>
-  ) : (
-    <>
-      <PageHeader eyebrow={gym.name} title="My day" sub={`Hi ${actor.name.split(" ")[0]}.`} />
-      <ComingSoon wave={3} what="Who is due a re-test, who is drifting away and today's sessions, in one list." />
+      <PageHeader eyebrow={gym.name} title="My day" sub={`Hi ${actor.name.split(" ")[0]}. ${counts.all ? `${counts.all} of your members need a nudge today.` : "Nobody needs chasing today."}`} />
+      <div className="grid gap-3">
+        <Card className="gap-0 p-0">
+          <AlertList rows={rows} now={now} empty="All caught up. Nice." />
+        </Card>
+        <p className="text-xs text-muted-foreground">
+          Re-tests due, pain reports and today&apos;s sessions join this list in wave 3. <Link href="/gym/alerts?view=snoozed" className="underline">Snoozed</Link> ·{" "}
+          <Link href="/gym/alerts?view=closed" className="underline">Closed</Link>
+        </p>
+      </div>
     </>
   );
 }
