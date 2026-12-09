@@ -6,6 +6,10 @@
   "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then npx prisma migrate deploy; fi && npm run build",
   "crons": [
     {
+      "path": "/api/cron/alerts",
+      "schedule": "30 20 * * *"
+    },
+    {
       "path": "/api/cron/memberships",
       "schedule": "15 20 * * *"
     }

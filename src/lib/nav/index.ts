@@ -6,6 +6,7 @@ export type NavItem = { href: string; label: string; icon: string; wave: number 
 export const NAV: Record<Role, NavItem[]> = {
   owner: [
     { href: "/gym", label: "Dashboard", icon: "LayoutDashboard", wave: 4 },
+    { href: "/gym/alerts", label: "Alerts", icon: "Bell", wave: 4 },
     { href: "/gym/leads", label: "Leads", icon: "UserPlus", wave: 1 },
     { href: "/gym/members", label: "Members", icon: "Users", wave: 1 },
     { href: "/gym/schedule", label: "Schedule", icon: "CalendarDays", wave: 3 },

@@ -139,3 +139,20 @@ already in the gym are skipped, so re-running a file is safe. Dates are read day
   end become ended, members with nothing current become lapsed, freezes start and stop. It needs
   `CRON_SECRET` in Vercel (Settings → Environment Variables, any long random string); Vercel Cron sends
   it automatically. `refreshMemberships()` is safe to run twice.
+
+## Alerts, dashboard and one-tap WhatsApp
+
+- **Rules** are in `src/lib/alerts/rules.ts` (pure, unit-tested) with their numbers in `RULES.atRisk` and
+  `RULES.alerts` (`src/config/rules.ts`). Kinds: payment due, renewal overdue, not visiting, renewal due,
+  trial ending, follow-up due.
+- **Data the rules read** comes only through `src/lib/alerts/sources.ts` (visits, subscriptions with price and
+  payments, follow-ups). When attendance or payments change shape, change that file.
+- **When they run:** nightly at 02:00 India time (Vercel Cron → `/api/cron/alerts`), and whenever the
+  dashboard, My day or Alerts opens and the last run is over 15 minutes old. Each run raises new alerts,
+  clears ones whose reason went away, keeps the at-risk flags, and moves members between Member and At risk.
+- **One-tap WhatsApp** goes through `/gym/alerts/<id>/whatsapp`, which logs the tap in `messages`
+  (who, when, which alert) and opens WhatsApp with the text filled in. No WhatsApp API yet.
+- **Cron secret (once, in Vercel):** Project → Settings → Environment Variables → Add New. Key `CRON_SECRET`,
+  value: any long random string (for example from a password manager), Environments: tick Production only →
+  Save, then Deployments → latest production deployment → ⋯ → Redeploy. Without it the nightly run is
+  refused, and alerts only refresh when someone opens the app.
