@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_HOURS, describeDay, hoursSchema, readHours } from "@/lib/gym-setup/hours";
 import {
@@ -46,6 +48,14 @@ describe("equipment catalogue", () => {
     }
     const names = EQUIPMENT_ITEMS.map((i) => i.name.toLowerCase());
     expect(new Set(names).size).toBe(names.length);
+  });
+  it("has a drawing file for every item that points to one, and one for every machine", () => {
+    for (const i of EQUIPMENT_ITEMS.filter((x) => x.image)) {
+      expect(existsSync(join(process.cwd(), "public", i.image!)), i.key).toBe(true);
+    }
+    for (const g of ["cardio", "selectorised", "plate_loaded", "cable", "racks_benches"]) {
+      for (const i of EQUIPMENT_ITEMS.filter((x) => x.group === g)) expect(i.image, i.key).not.toBeNull();
+    }
   });
   it("keeps every key saved before the catalogue, so old rows still load", () => {
     for (const k of LEGACY) expect(ITEM_BY_KEY.has(k), k).toBe(true);

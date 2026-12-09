@@ -20,13 +20,15 @@ export type EquipmentItem = {
   unit: string | null;
   provides: string[];
   group: string;
+  /** Line drawing in public/equipment (made by scripts/equipment-art.py), for machines people mix up by name. */
+  image: string | null;
 };
 export type EquipmentGroup = { id: string; name: string; hint: string; items: EquipmentItem[] };
 export type EquipmentPreset = { id: string; name: string; description: string; items: Record<string, number | null> };
 /** One ticked item. quantity null = ticked without a count. */
 export type HaveItem = { key: string; quantity: number | null };
 
-type RawItem = { key: string; name: string; aliases: string[]; unit?: string | null; provides?: string[] };
+type RawItem = { key: string; name: string; aliases: string[]; unit?: string | null; provides?: string[]; image?: string };
 type RawGroup = { id: string; name: string; hint: string; unit: string | null; items: RawItem[] };
 const raw = catalogue as unknown as { catalogueVersion: string; groups: RawGroup[]; presets: EquipmentPreset[] };
 
@@ -42,12 +44,15 @@ export const EQUIPMENT_GROUPS: EquipmentGroup[] = raw.groups.map((g) => ({
     unit: i.unit === undefined ? g.unit : i.unit,
     provides: i.provides ?? [],
     group: g.id,
+    image: i.image ?? null,
   })),
 }));
 export const EQUIPMENT_ITEMS: EquipmentItem[] = EQUIPMENT_GROUPS.flatMap((g) => g.items);
 export const ITEM_BY_KEY: ReadonlyMap<string, EquipmentItem> = new Map(EQUIPMENT_ITEMS.map((i) => [i.key, i]));
 export const EQUIPMENT_KEYS = EQUIPMENT_ITEMS.map((i) => i.key);
 export const PRESETS: EquipmentPreset[] = raw.presets;
+/** Groups where at least one item has a drawing; rows there keep a picture-sized gap so names line up. */
+export const GROUPS_WITH_ART = new Set(EQUIPMENT_ITEMS.filter((i) => i.image).map((i) => i.group));
 
 export const MAX_QUANTITY = 999;
 

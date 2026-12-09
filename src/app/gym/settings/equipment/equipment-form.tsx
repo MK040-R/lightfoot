@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, ClipboardPaste, Minus, Plus, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   EQUIPMENT_GROUPS,
+  GROUPS_WITH_ART,
   ITEM_BY_KEY,
   MAX_QUANTITY,
   PRESETS,
@@ -195,23 +197,58 @@ export function EquipmentForm({ initial }: { initial: HaveItem[] }) {
 }
 
 function Row({ item, have, toggle, setQty, groupLabel }: { item: EquipmentItem; have: Have; toggle: (k: string, on: boolean) => void; setQty: (k: string, q: number | null) => void; groupLabel?: boolean }) {
+  const [zoom, setZoom] = useState(false);
   const on = have.has(item.key);
   const q = have.get(item.key) ?? null;
   const group = groupLabel ? EQUIPMENT_GROUPS.find((g) => g.id === item.group)?.name : null;
+  const id = `eq-${item.key}`;
+  useEffect(() => {
+    if (!zoom) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setZoom(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [zoom]);
   return (
     <li className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-2">
-      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-        <input type="checkbox" className="size-5 shrink-0 accent-[var(--color-brand)]" checked={on} onChange={(e) => toggle(item.key, e.target.checked)} />
-        <span className="min-w-0">
+      <span className="flex min-w-0 flex-1 items-center gap-3">
+        <input id={id} type="checkbox" className="size-5 shrink-0 cursor-pointer accent-[var(--color-brand)]" checked={on} onChange={(e) => toggle(item.key, e.target.checked)} />
+        {item.image ? (
+          <button type="button" onClick={() => setZoom(true)} aria-label={`See a drawing of ${item.name}`} className={cn("shrink-0 rounded-lg border p-0.5 hover:border-brand", on ? "border-brand bg-brand-soft" : "bg-card")}>
+            <Art src={item.image} className={cn("size-10", on ? "bg-brand" : "bg-muted-foreground")} />
+          </button>
+        ) : (
+          GROUPS_WITH_ART.has(item.group) && <span className="size-11 shrink-0" aria-hidden />
+        )}
+        <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
           <span className={cn("block text-sm", on && "font-semibold")}>{item.name}</span>
           {(group || (item.aliases.length > 0 && !on)) && (
             <span className="block truncate text-xs text-muted-foreground">{group ?? `Also: ${item.aliases.slice(0, 3).join(", ")}`}</span>
           )}
-        </span>
-      </label>
+        </label>
+      </span>
       {on && item.unit && <Stepper name={item.name} unit={item.unit} value={q} onChange={(v) => setQty(item.key, v)} />}
+      {zoom && item.image && createPortal(
+        <div role="dialog" aria-modal="true" aria-label={item.name} className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setZoom(false)}>
+          <div className="grid w-full max-w-xs gap-2 rounded-2xl bg-card p-4 text-center shadow-lg" onClick={(e) => e.stopPropagation()}>
+            <Art src={item.image} className="mx-auto size-56 bg-brand" />
+            <div className="font-semibold">{item.name}</div>
+            {item.aliases.length > 0 && <div className="text-xs text-muted-foreground">Also called {item.aliases.join(", ")}</div>}
+            <div className="mt-1 flex justify-center gap-2">
+              <Button size="sm" onClick={() => { toggle(item.key, !on); setZoom(false); }}>{on ? "Untick" : "We have this"}</Button>
+              <Button size="sm" variant="outline" autoFocus onClick={() => setZoom(false)}>Close</Button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </li>
   );
+}
+
+/** Draws a catalogue SVG in the given background colour (the files use currentColor, which an <img> can't set). */
+function Art({ src, className }: { src: string; className?: string }) {
+  const mask = { maskImage: `url(${src})`, WebkitMaskImage: `url(${src})`, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat", maskPosition: "center", WebkitMaskPosition: "center" };
+  return <span className={cn("block", className)} style={mask} aria-hidden />;
 }
 
 function Stepper({ name, unit, value, onChange }: { name: string; unit: string; value: number | null; onChange: (v: number | null) => void }) {
