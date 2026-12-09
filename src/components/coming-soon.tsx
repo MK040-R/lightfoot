@@ -7,7 +7,7 @@ export function ComingSoon({ wave, what }: { wave: number; what: string }) {
     <Card className="items-start">
       <div className="flex items-center gap-2 text-muted-foreground">
         <Construction className="size-4" aria-hidden />
-        <span className="text-sm font-semibold">Coming in wave {wave}</span>
+        <span className="text-sm font-semibold">Coming soon</span>
       </div>
       <p className="text-sm text-muted-foreground">{what}</p>
     </Card>
