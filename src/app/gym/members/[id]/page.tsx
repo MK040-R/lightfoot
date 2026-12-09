@@ -13,7 +13,7 @@ import { reopenLeadAction } from "@/app/gym/members/actions";
 import { can } from "@/lib/access";
 import { requireStaff } from "@/lib/auth/context";
 import { addDays, dayOf, indiaDay, relativeDay, showDate, showDay } from "@/lib/members/dates";
-import { formatPhone } from "@/lib/members/format";
+import { formatPhone, memberCode } from "@/lib/members/format";
 import { actionsFor, defaultTrialEnd } from "@/lib/members/lifecycle";
 import { STATUS_LABEL, STATUS_VARIANT, eventText, followUpLabel } from "@/lib/members/options";
 import { suggestPassword } from "@/lib/members/password";
@@ -74,7 +74,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <div className="flex flex-wrap items-start gap-3">
           <Avatar name={m.name} url={idn.photoUrl} size={64} />
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl leading-tight font-semibold tracking-tight">{m.name}</h1>
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight">
+              {m.name} <span className="ml-1 align-middle font-mono text-sm font-normal text-muted-foreground">{memberCode(m.gym.memberPrefix, m.memberNo)}</span>
+            </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {[age !== null ? `${age} yrs` : null, genderLabel(idn.gender)].filter(Boolean).join(" · ")}
               {(age !== null || idn.gender) && " · "}
