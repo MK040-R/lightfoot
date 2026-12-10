@@ -7,9 +7,11 @@ export const SETUP_STEPS = [
   { id: "brand", title: "Logo and colour", why: "Your logo and colour on every screen your members see. Lightfoot stays in the background." },
   { id: "plans", title: "Plans and prices", why: "What members pay for: memberships and PT packages." },
   { id: "payments", title: "Getting paid", why: "Your UPI ID, so members can pay you by scanning a QR." },
+  { id: "whatsapp", title: "WhatsApp number", why: "The number members message you on. Every \"WhatsApp us\" button opens a chat with it." },
   { id: "trainers", title: "Trainers", why: "Each trainer gets a login and sees only their own members." },
   { id: "equipment", title: "Equipment", why: "Workout plans only use what your floor has." },
   { id: "members", title: "Members", why: "Bring in your member list from Excel." },
+  { id: "rewards", title: "Check-in rewards", why: "Members earn a point for every day they check in. Pick what the points get them." },
   { id: "live", title: "Go live", why: "Put up the QR posters and tell your members and trainers." },
 ] as const;
 
@@ -38,6 +40,8 @@ export type SetupFacts = {
   trainers: number;
   equipment: number;
   members: number;
+  whatsapp: boolean;
+  rewards: number;
   doneAt: Date | null;
 };
 
@@ -59,6 +63,8 @@ export function stepStates(f: SetupFacts): StepState[] {
     trainers: { done: f.trainers > 0, summary: f.trainers ? `${n(f.trainers, "trainer")} added` : "No trainers yet" },
     equipment: { done: f.equipment > 0, summary: f.equipment ? `${n(f.equipment, "item")} ticked` : "Nothing ticked yet" },
     members: { done: f.members > 0, summary: f.members ? `${n(f.members, "member")} in the app` : "No members yet" },
+    whatsapp: { done: f.whatsapp, summary: f.whatsapp ? "Number set" : "No number yet" },
+    rewards: { done: f.rewards > 0, summary: f.rewards ? `${n(f.rewards, "reward")} on offer` : "No rewards yet" },
     live: { done: f.doneAt !== null, summary: f.doneAt ? "Done" : "Posters, join link, trainer logins" },
   };
   return SETUP_STEPS.map((s) => ({ ...s, ...by[s.id] }));
@@ -66,5 +72,5 @@ export function stepStates(f: SetupFacts): StepState[] {
 
 /** A brand new gym: nothing filled in at all. Such owners are sent straight into the guide. */
 export function isBlank(f: SetupFacts) {
-  return !f.address && !f.hours && !f.brand && !f.plans && !f.upi && !f.trainers && !f.equipment && !f.members;
+  return !f.address && !f.hours && !f.brand && !f.plans && !f.upi && !f.trainers && !f.equipment && !f.members && !f.whatsapp && !f.rewards;
 }

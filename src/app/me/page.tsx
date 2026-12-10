@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shell/app-shell";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { InstallCard } from "@/components/member/install-card";
+import { WhatsappUs } from "@/components/member/whatsapp-us";
 import { MyMembershipCard } from "@/components/sales/member-card";
 import { requireMember } from "@/lib/auth/context";
 import { latestIntake } from "@/lib/intake/read";
@@ -22,10 +23,11 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const intake = await latestIntake(ctx, ctx.actor.memberId);
   if (!intake) redirect("/welcome");
   const { welcome } = await searchParams;
-  const [tested, attendance, me] = await Promise.all([
+  const [tested, attendance, me, gymRow] = await Promise.all([
     ctx.db.testSession.count({ where: { memberId: ctx.actor.memberId, status: "completed" } }),
     memberAttendance(ctx, ctx.actor.memberId),
     ctx.db.member.findUniqueOrThrow({ where: { id: ctx.actor.memberId }, select: { status: true } }),
+    ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id }, select: { whatsappNumber: true } }),
   ]);
   const goal = GOALS.find((g) => g.key === intake.goal);
   const screen = SCREEN_COPY[intake.screen];
@@ -51,6 +53,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
           <Card className="gap-3" aria-label="Check in">
             <CheckInButton done={attendance.stats.lastVisit === attendance.today} />
             <AttendanceTiles stats={attendance.stats} points={attendance.points} />
+            <Link href="/me/rewards" className="text-sm font-semibold text-accent-blue">See what your {attendance.points} points get you</Link>
           </Card>
         )}
 
@@ -77,6 +80,13 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
           </div>
           <p className="text-sm">{goal?.label}{intake.goalNote ? `: ${intake.goalNote}` : ""}</p>
         </Card>
+
+        {gymRow.whatsappNumber && (
+          <Card className="flex-row items-center justify-between gap-3" aria-label="Talk to the gym">
+            <div className="text-sm"><div className="font-semibold">Questions?</div><div className="text-muted-foreground">Message {ctx.gym.name} on WhatsApp.</div></div>
+            <WhatsappUs number={gymRow.whatsappNumber} gymName={ctx.gym.name} text={`Hi, this is ${ctx.actor.name}.`} />
+          </Card>
+        )}
 
         <InstallCard appName={ctx.gym.name} />
 

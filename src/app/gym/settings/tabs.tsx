@@ -8,6 +8,8 @@ const TABS = [
   { href: "/gym/settings/brand", label: "Brand" },
   { href: "/gym/settings/equipment", label: "Equipment" },
   { href: "/gym/settings/import", label: "Import members" },
+  { href: "/gym/settings/rewards", label: "Rewards" },
+  { href: "/gym/settings/whatsapp", label: "WhatsApp" },
 ];
 
 export function SettingsTabs() {

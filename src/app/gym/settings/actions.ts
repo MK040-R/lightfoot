@@ -5,6 +5,7 @@ import { SetupError, saveGymProfile, type ProfileInput } from "@/lib/gym-setup/p
 import { saveGymBrand, setGymLogo, type BrandInput } from "@/lib/gym-setup/brand";
 import { saveEquipment } from "@/lib/gym-setup/equipment-save";
 import type { HaveItem } from "@/lib/gym-setup/equipment";
+import { saveGymWhatsapp } from "@/lib/gym-setup/whatsapp";
 
 export async function saveProfileAction(input: ProfileInput) {
   const ctx = await requireStaff("owner");
@@ -38,4 +39,11 @@ export async function setLogoAction(form: FormData): Promise<{ ok: true } | { ok
   }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+export async function saveWhatsappAction(number: string) {
+  const ctx = await requireStaff("owner");
+  const res = await saveGymWhatsapp(ctx, number);
+  if (res.ok) revalidatePath("/", "layout");
+  return res;
 }

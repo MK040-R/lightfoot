@@ -3,13 +3,13 @@ import { SETUP_STEPS, isBlank, isStep, neighbours, stepStates, type SetupFacts }
 import { draftProblems, trainerLoginText, trainersFromGrid, trainersFromText, EMPTY_TRAINER } from "@/lib/import/trainers";
 import { rupeesToPaise } from "@/lib/gym-setup/finish";
 
-const blank: SetupFacts = { address: false, hours: false, pin: false, brand: false, plans: 0, packages: 0, upi: false, trainers: 0, equipment: 0, members: 0, doneAt: null };
+const blank: SetupFacts = { address: false, hours: false, pin: false, brand: false, plans: 0, packages: 0, upi: false, trainers: 0, equipment: 0, members: 0, whatsapp: false, rewards: 0, doneAt: null };
 
 describe("setup guide steps", () => {
   it("runs in a fixed order ending with go live", () => {
-    expect(SETUP_STEPS.map((s) => s.id)).toEqual(["gym", "brand", "plans", "payments", "trainers", "equipment", "members", "live"]);
+    expect(SETUP_STEPS.map((s) => s.id)).toEqual(["gym", "brand", "plans", "payments", "whatsapp", "trainers", "equipment", "members", "rewards", "live"]);
     expect(neighbours("gym")).toMatchObject({ prev: null, next: { id: "brand" } });
-    expect(neighbours("live")).toMatchObject({ prev: { id: "members" }, next: null });
+    expect(neighbours("live")).toMatchObject({ prev: { id: "rewards" }, next: null });
     expect(isStep("plans")).toBe(true);
     expect(isStep("brand-new")).toBe(false);
   });
@@ -28,6 +28,13 @@ describe("setup guide steps", () => {
     expect(s.live!.done).toBe(false);
     expect(isBlank(f)).toBe(false);
     expect(stepStates({ ...f, doneAt: new Date() }).find((x) => x.id === "live")!.done).toBe(true);
+  });
+
+  it("counts the WhatsApp number and active rewards", () => {
+    const s = Object.fromEntries(stepStates({ ...blank, whatsapp: true, rewards: 3 }).map((x) => [x.id, x]));
+    expect(s.whatsapp!.done).toBe(true);
+    expect(s.rewards!.summary).toBe("3 rewards on offer");
+    expect(isBlank({ ...blank, rewards: 1 })).toBe(false);
   });
 
   it("only counts address with hours as gym details", () => {

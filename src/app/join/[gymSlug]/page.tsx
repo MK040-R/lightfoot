@@ -7,6 +7,7 @@ import { findGymBySlug, isMemberOf } from "@/lib/join";
 import { JoinForm, JoinSignedIn } from "./join-form";
 import { brandBySlug } from "@/lib/brand";
 import { BrandedCard } from "@/components/brand/gym-mark";
+import { WhatsappUs } from "@/components/member/whatsapp-us";
 
 export const metadata: Metadata = { title: "Join" };
 
@@ -34,6 +35,11 @@ export default async function JoinPage({ params }: { params: Promise<{ gymSlug: 
         <JoinSignedIn slug={gym.slug} gymName={gym.name} />
       ) : (
         <JoinForm slug={gym.slug} />
+      )}
+      {!already && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          Questions before you join? <WhatsappUs number={gym.whatsappNumber ?? null} gymName={gym.name} text={`Hi, I have a question about joining ${gym.name}.`} />
+        </p>
       )}
     </BrandedCard>
   );
