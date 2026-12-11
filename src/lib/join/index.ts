@@ -18,10 +18,10 @@ import { MemberAccountError, setMemberPassword } from "@/lib/auth/member-account
  * test data can't be claimed here: the trainer sets that member's password instead.
  */
 
-export type JoinGym = { id: string; name: string; slug: string };
+export type JoinGym = { id: string; name: string; slug: string; whatsappNumber?: string | null };
 
 export function findGymBySlug(prisma: PrismaClient, slug: string): Promise<JoinGym | null> {
-  return prisma.gym.findUnique({ where: { slug }, select: { id: true, name: true, slug: true } });
+  return prisma.gym.findUnique({ where: { slug }, select: { id: true, name: true, slug: true, whatsappNumber: true } });
 }
 
 export const signUpSchema = z.object({

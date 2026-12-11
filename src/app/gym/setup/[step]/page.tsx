@@ -17,6 +17,8 @@ import { BrandForm } from "@/app/gym/settings/brand/brand-form";
 import { brandById } from "@/lib/brand";
 import { gymHostLabel, rootDomain } from "@/lib/brand/host";
 import { EquipmentForm } from "@/app/gym/settings/equipment/equipment-form";
+import { WhatsappForm } from "@/app/gym/settings/whatsapp-form";
+import { RewardsManager } from "@/components/rewards/manager";
 import { ImportFlow } from "@/app/gym/settings/import/import-flow";
 import { TrainerListForm } from "@/app/gym/trainers/trainer-list-form";
 import { finishSetupAction } from "../actions";
@@ -94,6 +96,11 @@ async function PlansStep({ ctx }: { ctx: Ctx }) {
       </details>
     </div>
   );
+}
+
+async function WhatsappStep({ ctx }: { ctx: Ctx }) {
+  const gym = await ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id }, select: { whatsappNumber: true, phone: true } });
+  return <WhatsappForm initial={gym.whatsappNumber} contactPhone={gym.phone} />;
 }
 
 async function PaymentsStep({ ctx }: { ctx: Ctx }) {
@@ -203,9 +210,11 @@ export default async function SetupStepPage({ params }: { params: Promise<{ step
     brand: <BrandStep ctx={ctx} />,
     plans: <PlansStep ctx={ctx} />,
     payments: <PaymentsStep ctx={ctx} />,
+    whatsapp: <WhatsappStep ctx={ctx} />,
     trainers: <TrainersStep ctx={ctx} />,
     equipment: <EquipmentStep ctx={ctx} />,
     members: <MembersStep ctx={ctx} />,
+    rewards: <RewardsManager />,
     live: <LiveStep ctx={ctx} steps={p.steps} />,
   }[step as SetupStepId];
 

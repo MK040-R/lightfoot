@@ -753,12 +753,16 @@ model PointsEntry {
   @@map("points_ledger")
 }
 
+/// Something a member can swap check-in points for. The gym picks and funds rewards; never cash.
 model Reward {
-  id     String  @id @default(uuid()) @db.Uuid
-  gymId  String  @map("gym_id") @db.Uuid
-  name   String
-  cost   Int
-  active Boolean @default(true)
+  id          String   @id @default(uuid()) @db.Uuid
+  gymId       String   @map("gym_id") @db.Uuid
+  name        String
+  cost        Int // points
+  active      Boolean  @default(true)
+  description String?
+  stock       Int? // how many are left to give; null = no limit
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   gym         Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
   redemptions Redemption[]
@@ -771,13 +775,18 @@ model Redemption {
   gymId    String   @map("gym_id") @db.Uuid
   memberId String   @map("member_id") @db.Uuid
   rewardId String   @map("reward_id") @db.Uuid
-  status   String   @default("requested")
+  status   String   @default("requested") // requested -> given, or cancelled (points go back)
   at       DateTime @default(now()) @db.Timestamptz
+  points   Int      @default(0) // what it cost when asked for; a later price change doesn't touch it
+  handledBy String? @map("handled_by") @db.Uuid // staff user who handed it over or cancelled it
+  handledAt DateTime? @map("handled_at") @db.Timestamptz
 
   gym    Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
   member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
   reward Reward @relation(fields: [rewardId], references: [id], onDelete: Cascade)
 
+  @@index([gymId, status])
+  @@index([memberId])
   @@map("redemptions")
 }
 

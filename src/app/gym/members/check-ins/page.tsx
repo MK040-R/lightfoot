@@ -10,6 +10,8 @@ import { ActionButton } from "@/components/members/action-form";
 import { markVisitAction, removeVisitAction } from "@/app/gym/members/profile-actions";
 import { findForCheckIn, todaysVisits } from "@/lib/attendance/service";
 import { requireStaff } from "@/lib/auth/context";
+import { waitingRequests } from "@/lib/rewards/service";
+import { WaitingRewards } from "@/components/rewards/waiting";
 import { formatPhone } from "@/lib/members/format";
 import { STATUS_LABEL } from "@/lib/members/options";
 
@@ -22,10 +24,11 @@ export default async function CheckInsPage({ searchParams }: { searchParams: Pro
   const ctx = await requireStaff();
   const owner = ctx.actor.role === "owner";
   const q = (await searchParams).q?.slice(0, 60) ?? "";
-  const [today, found, gym] = await Promise.all([
+  const [today, found, gym, rewards] = await Promise.all([
     todaysVisits(ctx),
     findForCheckIn(ctx, q),
     ctx.db.gym.findFirstOrThrow({ select: { latitude: true, longitude: true } }),
+    waitingRequests(ctx),
   ]);
   const pinned = gym.latitude != null && gym.longitude != null;
 
@@ -48,6 +51,7 @@ export default async function CheckInsPage({ searchParams }: { searchParams: Pro
         </Alert>
       )}
 
+      {rewards.length > 0 && <div className="mb-4"><WaitingRewards rows={rewards} /></div>}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="gap-3">
           <CardHeader>

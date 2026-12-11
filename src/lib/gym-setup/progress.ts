@@ -6,14 +6,15 @@ import { stepStates, isBlank, type SetupFacts } from "./steps";
 type Ctx = { db: GymDb; gym: { id: string } };
 
 export async function setupFacts(ctx: Ctx): Promise<SetupFacts> {
-  const [gym, plans, packages, account, trainers, equipment, members] = await Promise.all([
-    ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id }, select: { address: true, hours: true, latitude: true, longitude: true, brandColor: true, logoTone: true, setupDoneAt: true } }),
+  const [gym, plans, packages, account, trainers, equipment, members, rewards] = await Promise.all([
+    ctx.db.gym.findUniqueOrThrow({ where: { id: ctx.gym.id }, select: { address: true, hours: true, latitude: true, longitude: true, brandColor: true, logoTone: true, whatsappNumber: true, setupDoneAt: true } }),
     ctx.db.membershipPlan.count({ where: { active: true } }),
     ctx.db.ptPackage.count({ where: { active: true } }),
     ctx.db.paymentAccount.findFirst({ select: { upiId: true } }),
     ctx.db.staff.count({ where: { role: "trainer", active: true } }),
     ctx.db.gymEquipment.count(),
     ctx.db.member.count(),
+    ctx.db.reward.count({ where: { active: true } }),
   ]);
   return {
     address: Boolean(gym.address?.trim()),
@@ -26,6 +27,8 @@ export async function setupFacts(ctx: Ctx): Promise<SetupFacts> {
     trainers,
     equipment,
     members,
+    whatsapp: Boolean(gym.whatsappNumber),
+    rewards,
     doneAt: gym.setupDoneAt,
   };
 }

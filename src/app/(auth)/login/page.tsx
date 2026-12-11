@@ -32,9 +32,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <Alert variant="warn">You&apos;re signed in, but not at {brand.shortName}. Sign in with your {brand.shortName} account, or join below.</Alert>
       )}
       <LoginForms initial={as === "staff" ? "staff" : "member"} next={joinPath ?? undefined} />
-      {brand && (
+      {brand ? (
         <p className="text-center text-sm text-muted-foreground">
           New to {brand.shortName}? <Link href={`/join/${brand.slug}`} className="font-semibold text-brand">Join here</Link>
+        </p>
+      ) : (
+        <p className="text-center text-sm text-muted-foreground">
+          Own a gym? <Link href="/start" className="font-semibold text-brand">Set up your gym</Link>
         </p>
       )}
     </BrandedCard>
